@@ -1,0 +1,3366 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Elleio Island — AI Co-Working HQ</title>
+  <link rel="icon" type="image/jpeg" href="https://imglink.cc/cdn/EiAo8AdWmv.jpeg" />
+  <link rel="shortcut icon" type="image/jpeg" href="https://imglink.cc/cdn/EiAo8AdWmv.jpeg" />
+  <link rel="apple-touch-icon" href="https://imglink.cc/cdn/EiAo8AdWmv.jpeg" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Google Fonts: Knewave (Island Title) + Fredoka & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Knewave&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    input, textarea, select { user-select: text; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+      background: #0F172A;
+    }
+
+    .font-game { font-family: 'Fredoka', sans-serif; }
+    .font-island-title { font-family: 'Knewave', cursive; letter-spacing: 0.03em; }
+
+    /* High-contrast game text outline */
+    .text-stroke-dark {
+      text-shadow:
+        -2px -2px 0 #0F172A,
+         2px -2px 0 #0F172A,
+        -2px  2px 0 #0F172A,
+         2px  2px 0 #0F172A,
+         0px  4px 0 #0F172A;
+    }
+    .text-stroke-sm {
+      text-shadow:
+        -1.5px -1.5px 0 #0F172A,
+         1.5px -1.5px 0 #0F172A,
+        -1.5px  1.5px 0 #0F172A,
+         1.5px  1.5px 0 #0F172A,
+         0px  2.5px 0 #0F172A;
+    }
+
+    /* Juicy 3D Arcade Buttons */
+    .btn-arcade {
+      border: 3px solid #0F172A;
+      box-shadow: 0 5px 0 #0F172A, inset 0 3px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-arcade:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #0F172A, inset 0 2px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    /* Vibrant Solid Panel */
+    .panel-arcade {
+      background: #FFFFFF;
+      border: 4px solid #0F172A;
+      box-shadow: 0 10px 0 #0F172A, 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 3D Floating Character Nameplate */
+    .char-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 15;
+    }
+    .char-label:hover {
+      transform: translate(-50%, -108%) scale(1.07);
+      z-index: 25;
+    }
+
+    .label-pill {
+      background: #FFFFFF;
+      border: 2.5px solid #0F172A;
+      box-shadow: 0 3px 0 #0F172A;
+      color: #0F172A;
+    }
+
+    /* Custom Scrollbar */
+    .game-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .game-scroll::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 99px; }
+    .game-scroll::-webkit-scrollbar-thumb { background: #3B82F6; border: 1.5px solid #0F172A; border-radius: 99px; }
+
+    /* Horizontal quick-prompt scrollbar */
+    .qp-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #2563EB #FEF3C7;
+    }
+    .qp-scroll::-webkit-scrollbar { height: 6px; }
+    .qp-scroll::-webkit-scrollbar-track { background: #FEF3C7; border-radius: 99px; }
+    .qp-scroll::-webkit-scrollbar-thumb { background: #2563EB; border-radius: 99px; }
+
+    @keyframes popBounce {
+      0% { transform: scale(0.88) translateY(14px); opacity: 0; }
+      70% { transform: scale(1.02) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop { animation: popBounce 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen 3D Canvas -->
+  <div id="canvas-container" class="fixed inset-0 w-full h-full"></div>
+
+  <!-- 3D Projected Labels Layer -->
+  <div id="labels-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+  <!-- Toast Notification Container (Jarvis Autonomous Alerts) -->
+  <div id="toast-container" class="fixed top-20 right-3 left-3 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- TOP HUD BAR -->
+  <header class="fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-4 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex flex-col gap-2">
+      <!-- Top Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Clock & Real-Time Status Badge -->
+        <div class="pointer-events-auto flex items-center gap-2 bg-white border-[3px] border-slate-950 shadow-[0_4px_0_#0F172A] rounded-full px-3.5 py-1.5">
+          <span id="hud-time-icon" class="w-6 h-6 inline-flex items-center justify-center"></span>
+          <span id="live-clock" class="font-game font-bold text-slate-950 text-xs sm:text-sm tracking-wide">12:00</span>
+          <span class="text-slate-300 font-black">|</span>
+          <span id="time-period-badge" class="font-extrabold text-xs sm:text-sm text-blue-700">Siang (Live)</span>
+          <span class="text-slate-300 font-black">|</span>
+          <span id="cloud-sync-badge" class="inline-flex items-center gap-1 font-extrabold text-[11px] sm:text-xs text-slate-600">
+            <span id="cloud-sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-950"></span>
+            <span id="cloud-sync-label">Connecting...</span>
+          </span>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="pointer-events-auto flex items-center gap-2 flex-wrap">
+          <button onclick="openBrainDumpModal()" class="btn-arcade bg-gradient-to-b from-purple-500 to-purple-700 text-white rounded-full px-3.5 py-2 flex items-center gap-2 font-game font-bold text-xs sm:text-sm">
+            <span class="w-5 h-5 inline-flex items-center justify-center" data-icon="brain"></span>
+            <span class="text-stroke-sm">Founder Brain Dump</span>
+          </button>
+
+          <button onclick="openInboxModal()" class="btn-arcade bg-gradient-to-b from-emerald-400 to-emerald-600 text-white rounded-full px-3.5 py-2 flex items-center gap-2 font-game font-bold text-xs sm:text-sm relative">
+            <span class="w-5 h-5 inline-flex items-center justify-center" data-icon="inbox"></span>
+            <span class="text-stroke-sm">Founder Inbox</span>
+            <span id="inbox-badge" class="hidden bg-rose-500 border-2 border-slate-950 text-white text-xs font-black rounded-full min-w-[22px] h-[22px] px-1 inline-flex items-center justify-center">0</span>
+          </button>
+
+          <button onclick="openHireModal()" class="btn-arcade bg-gradient-to-b from-amber-400 to-orange-500 text-white rounded-full px-3.5 py-2 flex items-center gap-2 font-game font-bold text-xs sm:text-sm">
+            <span class="w-5 h-5 inline-flex items-center justify-center" data-icon="hire"></span>
+            <span class="text-stroke-sm">Hire Coworker</span>
+          </button>
+
+          <button onclick="openSettingsModal()" title="Setup GitHub & API Key" class="btn-arcade bg-gradient-to-b from-sky-400 to-blue-600 text-white rounded-full p-2 flex items-center justify-center">
+            <span class="w-5 h-5 inline-flex items-center justify-center" data-icon="gear"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Title Banner (Knewave Font, Title Case: Elleio Island) -->
+      <div class="flex flex-col items-center text-center pointer-events-none mt-0.5">
+        <div class="inline-flex items-center gap-2.5">
+          <h1 class="font-island-title text-white text-stroke-dark text-3xl sm:text-5xl">Elleio Island</h1>
+          <span class="bg-amber-400 border-[3px] border-slate-950 shadow-[0_3px_0_#0F172A] text-slate-950 font-game font-bold text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full">KLCC HQ</span>
+        </div>
+      </div>
+
+      <!-- Quick Roster Bar -->
+      <div id="roster-bar" class="pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-0.5 game-scroll"></div>
+    </div>
+  </header>
+
+  <!-- BOTTOM HUD CONTROLS -->
+  <footer class="fixed bottom-3 left-0 right-0 z-20 px-3 pointer-events-none">
+    <div class="max-w-xl mx-auto flex flex-col items-center gap-2">
+      <!-- Live Team Status Pill -->
+      <div class="pointer-events-auto bg-gradient-to-b from-blue-500 to-blue-700 border-[3px] border-slate-950 shadow-[0_5px_0_#0F172A] rounded-full px-4 py-1.5 flex items-center gap-3">
+        <span class="w-5 h-5 inline-flex items-center justify-center" data-icon="clipboard"></span>
+        <span id="team-status-summary" class="font-game font-bold text-white text-stroke-sm text-xs sm:text-sm">15 Working • 0 Lepak</span>
+        <button onclick="openBoardModal()" class="bg-amber-400 hover:bg-amber-300 border-2 border-slate-950 text-slate-950 font-game font-bold text-xs px-2.5 py-0.5 rounded-full transition">
+          <span id="board-count-badge">0 Tasks</span>
+        </button>
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
+        <button onclick="openInboxModal()" id="jarvis-status-pill" class="btn-arcade bg-slate-900 text-amber-300 rounded-full px-3.5 py-2 flex items-center gap-2 font-game font-bold text-xs">
+          <span class="w-4 h-4 inline-flex items-center justify-center" data-icon="bolt"></span>
+          <span id="jarvis-status-text">Jarvis Standby</span>
+        </button>
+
+        <button onclick="cycleTimeMode()" id="time-toggle-btn" class="btn-arcade bg-white text-slate-950 rounded-full px-3.5 py-2 flex items-center gap-1.5 font-game font-bold text-xs">
+          <span id="time-btn-icon" class="w-4 h-4 inline-flex items-center justify-center"></span>
+          <span id="time-btn-label">Auto (Real-Time)</span>
+        </button>
+
+        <button onclick="triggerGroupCafeBreak()" class="btn-arcade bg-gradient-to-b from-rose-400 to-rose-600 text-white rounded-full px-3.5 py-2 flex items-center gap-1.5 font-game font-bold text-xs">
+          <span class="w-4 h-4 inline-flex items-center justify-center" data-icon="burger"></span>
+          <span class="text-stroke-sm">Jom Lepak</span>
+        </button>
+
+        <div class="flex items-center gap-1">
+          <button onclick="adjustCameraZoom(10)" title="Zoom Out" class="btn-arcade bg-white text-slate-950 rounded-full w-8 h-8 flex items-center justify-center font-game font-black text-base">
+            &minus;
+          </button>
+          <button onclick="adjustCameraZoom(-10)" title="Zoom In" class="btn-arcade bg-white text-slate-950 rounded-full w-8 h-8 flex items-center justify-center font-game font-black text-base">
+            +
+          </button>
+          <button onclick="resetCameraView()" class="btn-arcade bg-white text-slate-950 rounded-full px-3 py-2 flex items-center gap-1 font-game font-bold text-xs">
+            <span class="w-4 h-4 inline-flex items-center justify-center" data-icon="compass"></span>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 1. COWORKER CHAT & JARVIS AUTONOMOUS WORK MODAL                       -->
+  <!-- ===================================================================== -->
+  <div id="chat-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-2.5 sm:p-5 bg-slate-950/70 backdrop-blur-xs">
+    <div class="panel-arcade w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col max-h-[90vh] animate-pop">
+      <!-- Header -->
+      <div id="chat-header-bg" class="p-3.5 sm:p-4 border-b-4 border-slate-950 flex items-center justify-between gap-2 bg-gradient-to-r from-blue-500 to-indigo-600">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="chat-avatar-box" class="w-12 h-12 rounded-2xl bg-white border-[3px] border-slate-950 shadow-[0_3px_0_#0F172A] flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <h2 id="chat-worker-name" class="font-game font-bold text-lg sm:text-xl text-white text-stroke-sm truncate">Coworker</h2>
+            <p id="chat-worker-role" class="text-xs font-extrabold text-amber-200 truncate">Role</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="chat-toggle-status-btn" onclick="toggleSelectedWorkerStatus()" class="btn-arcade bg-amber-400 text-slate-950 rounded-full px-3 py-1.5 font-game font-bold text-xs">
+            Lepak Kafe
+          </button>
+          <button onclick="closeModal('chat-modal')" class="btn-arcade bg-rose-500 text-white rounded-full w-9 h-9 flex items-center justify-center font-black">
+            <span class="w-4 h-4" data-icon="close"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-2.5 bg-slate-100 border-b-3 border-slate-950">
+        <button id="tab-chat-btn" onclick="switchChatTab('chat')" class="btn-arcade bg-blue-600 text-white rounded-xl py-2 font-game font-bold text-xs sm:text-sm">
+          Borak &amp; Bagi Arahan
+        </button>
+        <button id="tab-tasks-btn" onclick="switchChatTab('tasks')" class="btn-arcade bg-white text-slate-950 rounded-xl py-2 font-game font-bold text-xs sm:text-sm">
+          Kerja Jarvis (<span id="worker-task-count">0</span>)
+        </button>
+      </div>
+
+      <!-- Bio Strip -->
+      <div id="chat-bio-strip" class="bg-amber-100 border-b-2 border-amber-300 px-3.5 py-2 text-xs font-bold text-slate-800"></div>
+
+      <!-- Inter-Coworker Klub Sync Strip -->
+      <div id="klub-sync-bar" class="hidden bg-indigo-50 border-b-2 border-indigo-200 px-3.5 py-2 flex items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold text-indigo-950">Perlu korek manfaat &amp; silibus 3 produk Klub?</span>
+        <button type="button" onclick="consultKlubLeadsForSales()" class="btn-arcade bg-indigo-600 text-white rounded-full px-3 py-1 font-game font-bold text-[11px] shrink-0">
+          Tanya 3 Team Klub
+        </button>
+      </div>
+
+      <!-- TAB A: Chat View -->
+      <div id="chat-tab-content" class="flex-1 flex flex-col min-h-0">
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 game-scroll bg-slate-50 min-h-[210px] relative"></div>
+
+        <!-- Quick Prompts with Scroll Arrows -->
+        <div class="px-3.5 pt-2 pb-1.5 bg-amber-50 border-t-2 border-slate-200">
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-[11px] font-black text-slate-600 uppercase tracking-wider">Cadangan Soalan Pantas (Swipe / Klik):</p>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="scrollQuickPrompts(-220)" class="w-6 h-6 rounded-full bg-white border-2 border-slate-950 text-slate-950 font-black text-xs flex items-center justify-center shadow-[0_2px_0_#0F172A] active:translate-y-0.5">‹</button>
+              <button type="button" onclick="scrollQuickPrompts(220)" class="w-6 h-6 rounded-full bg-white border-2 border-slate-950 text-slate-950 font-black text-xs flex items-center justify-center shadow-[0_2px_0_#0F172A] active:translate-y-0.5">›</button>
+            </div>
+          </div>
+          <div id="quick-prompts-row" class="flex gap-2 pb-1.5 qp-scroll"></div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-3 bg-white border-t-3 border-slate-950 flex flex-col gap-2">
+          <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+            <input id="chat-input" type="text" placeholder="Sembang santai dengan I atau bagi arahan..." class="flex-1 bg-slate-100 border-[2.5px] border-slate-950 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-slate-950 focus:outline-none focus:bg-white" />
+            <button type="submit" class="btn-arcade bg-gradient-to-b from-blue-500 to-blue-700 text-white rounded-2xl px-4 py-2.5 font-game font-bold text-sm">
+              Hantar
+            </button>
+          </form>
+          <button type="button" onclick="dispatchJarvisFromInput()" class="btn-arcade w-full bg-gradient-to-b from-emerald-400 to-emerald-600 text-white rounded-2xl py-2.5 px-3 font-game font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+            <span class="w-4 h-4" data-icon="bolt"></span>
+            <span class="text-stroke-sm">Suruh I Buat Kerja Sendiri (Jarvis Auto-Report ke Inbox)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB B: Jarvis Tasks View -->
+      <div id="tasks-tab-content" class="hidden flex-1 overflow-y-auto p-3.5 space-y-2.5 game-scroll bg-slate-50"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. FOUNDER BRAIN DUMP & SMART DELEGATION MODAL                        -->
+  <!-- ===================================================================== -->
+  <div id="braindump-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-2.5 sm:p-5 bg-slate-950/70 backdrop-blur-xs">
+    <div class="panel-arcade w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col max-h-[90vh] animate-pop">
+      <div class="p-4 border-b-4 border-slate-950 bg-gradient-to-r from-purple-600 to-indigo-600 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-white border-[3px] border-slate-950 flex items-center justify-center" data-icon="brain"></div>
+          <div>
+            <h2 class="font-game font-bold text-xl text-white text-stroke-sm">Founder Brain Dump</h2>
+            <p class="text-xs font-extrabold text-purple-100">Campak je idea serabut u, I susun &amp; agih terus kat team!</p>
+          </div>
+        </div>
+        <button onclick="closeModal('braindump-modal')" class="btn-arcade bg-rose-500 text-white rounded-full w-9 h-9 flex items-center justify-center">
+          <span class="w-4 h-4" data-icon="close"></span>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3.5 game-scroll flex-1 bg-slate-50">
+        <textarea id="braindump-textarea" rows="4" placeholder="Contoh: Weh I ada idea nak buat modul game Sifir Pantas untuk Maths Klub RM70 &amp; ayat rekrut affiliate komisyen RM50, pastu nak poster promo raya dan trend audio TikTok terkini..." class="w-full bg-white border-[3px] border-slate-950 rounded-2xl p-3.5 text-sm font-bold text-slate-950 focus:outline-none"></textarea>
+
+        <button id="analyze-braindump-btn" onclick="analyzeBrainDump()" class="btn-arcade w-full bg-gradient-to-b from-purple-500 to-purple-700 text-white rounded-2xl py-3 font-game font-bold text-base flex items-center justify-center gap-2">
+          <span class="w-5 h-5" data-icon="bolt"></span>
+          <span class="text-stroke-sm">Susun &amp; Agih Kerja ke Team Jarvis</span>
+        </button>
+
+        <div id="braindump-results" class="hidden space-y-3 pt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. FOUNDER INBOX (JARVIS AUTONOMOUS REPORTS)                          -->
+  <!-- ===================================================================== -->
+  <div id="inbox-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-2.5 sm:p-5 bg-slate-950/70 backdrop-blur-xs">
+    <div class="panel-arcade w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col max-h-[90vh] animate-pop">
+      <div class="p-4 border-b-4 border-slate-950 bg-gradient-to-r from-emerald-500 to-teal-600 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-white border-[3px] border-slate-950 flex items-center justify-center" data-icon="inbox"></div>
+          <div>
+            <h2 class="font-game font-bold text-xl text-white text-stroke-sm">Founder HQ Inbox</h2>
+            <p class="text-xs font-extrabold text-emerald-100">Semua kerja yang team u dah siapkan kat belakang tabir</p>
+          </div>
+        </div>
+        <button onclick="closeModal('inbox-modal')" class="btn-arcade bg-rose-500 text-white rounded-full w-9 h-9 flex items-center justify-center">
+          <span class="w-4 h-4" data-icon="close"></span>
+        </button>
+      </div>
+
+      <div id="inbox-list" class="p-4 overflow-y-auto space-y-3 game-scroll flex-1 bg-slate-50"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. HIRE COWORKER & HTML CODE SURGERY MODAL                            -->
+  <!-- ===================================================================== -->
+  <div id="hire-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-2.5 sm:p-5 bg-slate-950/70 backdrop-blur-xs">
+    <div class="panel-arcade w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col max-h-[90vh] animate-pop">
+      <div class="p-4 border-b-4 border-slate-950 bg-gradient-to-r from-amber-400 to-orange-500 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-white border-[3px] border-slate-950 flex items-center justify-center" data-icon="hire"></div>
+          <div>
+            <h2 class="font-game font-bold text-xl text-white text-stroke-sm">Hire Coworker Baru</h2>
+            <p class="text-xs font-extrabold text-amber-950">Tambah pakar baru atau bedah kod HTML jadi AI worker!</p>
+          </div>
+        </div>
+        <button onclick="closeModal('hire-modal')" class="btn-arcade bg-rose-500 text-white rounded-full w-9 h-9 flex items-center justify-center">
+          <span class="w-4 h-4" data-icon="close"></span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-2.5 bg-slate-100 border-b-3 border-slate-950">
+        <button id="hire-tab-manual" onclick="switchHireTab('manual')" class="btn-arcade bg-amber-400 text-slate-950 rounded-xl py-2 font-game font-bold text-xs sm:text-sm">
+          Hire Manual
+        </button>
+        <button id="hire-tab-html" onclick="switchHireTab('html')" class="btn-arcade bg-white text-slate-950 rounded-xl py-2 font-game font-bold text-xs sm:text-sm">
+          Bedah Kod HTML
+        </button>
+      </div>
+
+      <div id="hire-manual-view" class="p-4 overflow-y-auto space-y-3 game-scroll flex-1 bg-slate-50">
+        <div>
+          <label class="block text-xs font-black text-slate-700 uppercase mb-1">Nama Coworker</label>
+          <input id="hire-name" type="text" placeholder="Contoh: TikTok Live Host / Shopee Ads Pro" class="w-full bg-white border-[2.5px] border-slate-950 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-slate-950" />
+        </div>
+        <div>
+          <label class="block text-xs font-black text-slate-700 uppercase mb-1">Kepakaran &amp; Skop Kerja</label>
+          <textarea id="hire-role-desc" rows="3" placeholder="Contoh: Pakar buat skrip live TikTok untuk jual Maths Klub RM70 &amp; Kindy Klub RM49..." class="w-full bg-white border-[2.5px] border-slate-950 rounded-2xl p-3.5 text-sm font-bold text-slate-950"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-black text-slate-700 uppercase mb-1">Warna Baju Karakter 3D</label>
+          <div class="flex gap-2.5 flex-wrap" id="hire-color-picker">
+            <button type="button" onclick="selectHireColor('#EC4899', this)" class="w-9 h-9 rounded-full bg-pink-500 border-[3px] border-slate-950 ring-4 ring-amber-400"></button>
+            <button type="button" onclick="selectHireColor('#3B82F6', this)" class="w-9 h-9 rounded-full bg-blue-500 border-[3px] border-slate-950"></button>
+            <button type="button" onclick="selectHireColor('#10B981', this)" class="w-9 h-9 rounded-full bg-emerald-500 border-[3px] border-slate-950"></button>
+            <button type="button" onclick="selectHireColor('#F59E0B', this)" class="w-9 h-9 rounded-full bg-amber-500 border-[3px] border-slate-950"></button>
+            <button type="button" onclick="selectHireColor('#8B5CF6', this)" class="w-9 h-9 rounded-full bg-violet-500 border-[3px] border-slate-950"></button>
+            <button type="button" onclick="selectHireColor('#EF4444', this)" class="w-9 h-9 rounded-full bg-red-500 border-[3px] border-slate-950"></button>
+          </div>
+        </div>
+        <button onclick="submitManualHire()" class="btn-arcade w-full bg-gradient-to-b from-emerald-400 to-emerald-600 text-white rounded-2xl py-3 font-game font-bold text-base">
+          <span class="text-stroke-sm">Masukkan ke Elleio Island</span>
+        </button>
+      </div>
+
+      <div id="hire-html-view" class="hidden p-4 overflow-y-auto space-y-3 game-scroll flex-1 bg-slate-50">
+        <div class="bg-sky-100 border-2 border-sky-400 rounded-2xl p-3 text-xs font-bold text-sky-950">
+          Paste mana-mana kod HTML/JS game atau tool u kat sini. I akan bedah fungsi dia &amp; lahirkan satu AI specialist yang faham 100% kod tu!
+        </div>
+        <textarea id="hire-html-code" rows="6" placeholder="<!DOCTYPE html><html>... paste kod HTML u kat sini ...</html>" class="w-full bg-slate-900 text-emerald-300 font-mono text-xs border-[3px] border-slate-950 rounded-2xl p-3.5"></textarea>
+        <button id="bedah-html-btn" onclick="submitHtmlSurgeryHire()" class="btn-arcade w-full bg-gradient-to-b from-blue-500 to-blue-700 text-white rounded-2xl py-3 font-game font-bold text-base">
+          <span class="text-stroke-sm">Bedah Kod &amp; Cipta AI Specialist</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. MASTER WORK BOARD MODAL                                            -->
+  <!-- ===================================================================== -->
+  <div id="board-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-2.5 sm:p-5 bg-slate-950/70 backdrop-blur-xs">
+    <div class="panel-arcade w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col max-h-[90vh] animate-pop">
+      <div class="p-4 border-b-4 border-slate-950 bg-gradient-to-r from-blue-600 to-cyan-600 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-white border-[3px] border-slate-950 flex items-center justify-center" data-icon="clipboard"></div>
+          <div>
+            <h2 class="font-game font-bold text-xl text-white text-stroke-sm">Master Work Board</h2>
+            <p class="text-xs font-extrabold text-cyan-100">Pantau semua tugasan &amp; status kerja seluruh pulau</p>
+          </div>
+        </div>
+        <button onclick="closeModal('board-modal')" class="btn-arcade bg-rose-500 text-white rounded-full w-9 h-9 flex items-center justify-center">
+          <span class="w-4 h-4" data-icon="close"></span>
+        </button>
+      </div>
+      <div id="master-board-list" class="p-4 overflow-y-auto space-y-2.5 game-scroll flex-1 bg-slate-50"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 6. GITHUB PAGES DEPLOYMENT & API KEY SETTINGS MODAL                   -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-2.5 sm:p-5 bg-slate-950/70 backdrop-blur-xs">
+    <div class="panel-arcade w-full max-w-xl rounded-3xl overflow-hidden flex flex-col max-h-[90vh] animate-pop">
+      <div class="p-4 border-b-4 border-slate-950 bg-gradient-to-r from-sky-500 to-blue-700 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-white border-[3px] border-slate-950 flex items-center justify-center" data-icon="gear"></div>
+          <div>
+            <h2 class="font-game font-bold text-xl text-white text-stroke-sm">Setup GitHub &amp; Enjin AI</h2>
+            <p class="text-xs font-extrabold text-sky-100">Supaya AI terus hidup bila u host di GitHub Pages!</p>
+          </div>
+        </div>
+        <button onclick="closeModal('settings-modal')" class="btn-arcade bg-rose-500 text-white rounded-full w-9 h-9 flex items-center justify-center">
+          <span class="w-4 h-4" data-icon="close"></span>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3.5 game-scroll bg-slate-50 text-xs sm:text-sm font-bold text-slate-800">
+        <div class="bg-amber-100 border-2 border-amber-400 rounded-2xl p-3 space-y-1.5">
+          <p class="font-game text-amber-950 text-sm">Cara Deploy ke GitHub Pages:</p>
+          <p>1. Download fail HTML ni &amp; rename jadi <code class="bg-white px-1.5 py-0.5 rounded border border-slate-400">index.html</code>.</p>
+          <p>2. Upload ke repository GitHub u &amp; aktifkan <strong>Settings &rarr; Pages &rarr; Branch: main</strong>.</p>
+          <p>3. Kat luar Gemini, masukkan <strong>Gemini API Key</strong> percuma u dari Google AI Studio kat bawah ni supaya semua coworker boleh terus berfikir &amp; siapkan kerja Jarvis!</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-700 uppercase mb-1">Gemini API Key (Untuk GitHub Pages / Browser Luar)</label>
+          <input id="custom-api-key-input" type="password" placeholder="AIzaSy... (Kosongkan jika guna dalam Gemini Preview)" class="w-full bg-white border-[2.5px] border-slate-950 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-slate-950" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-700 uppercase mb-1">Pilih Enjin Model Gemini</label>
+          <select id="custom-model-select" onchange="toggleCustomModelInput()" class="w-full bg-white border-[2.5px] border-slate-950 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-slate-950">
+            <option value="gemini-3-flash-preview">Gemini 3 Flash Preview (Paling Laju &amp; Default)</option>
+            <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro Preview (Paling Pintar &amp; Analisis Mendalam)</option>
+            <option value="gemini-3.1-flash-lite-preview">Gemini 3.1 Flash-Lite Preview (Ultra Ringan &amp; Pantas)</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro (Stabil &amp; Kompleks)</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Seimbang &amp; Laju)</option>
+            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Jimat Kuota)</option>
+            <option value="__custom__">Taip Nama Model Sendiri (Custom ID)...</option>
+          </select>
+          <input id="custom-model-id-input" type="text" placeholder="Contoh: gemini-3.1-flash-preview" class="hidden mt-2 w-full bg-white border-[2.5px] border-slate-950 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-slate-950" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-700 uppercase mb-1">Firebase Config JSON (Auto-Linked ke Projek elleio-island)</label>
+          <textarea id="custom-firebase-config-input" rows="3" placeholder='Kosongkan untuk guna projek rasmi elleio-island secara automatik' class="w-full bg-slate-900 text-emerald-300 font-mono text-xs border-[2.5px] border-slate-950 rounded-2xl p-3 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="saveCustomApiKey()" class="btn-arcade flex-1 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white rounded-2xl py-2.5 font-game font-bold text-sm">
+            <span class="text-stroke-sm">Simpan Tetapan</span>
+          </button>
+          <button onclick="resetIslandData()" class="btn-arcade bg-rose-500 text-white rounded-2xl px-4 py-2.5 font-game font-bold text-sm">
+            Reset Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Modular SDK (v11.6.1) -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const DEFAULT_ELLEIO_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDu4VXhwIu5ptQZP7wA0DFlMnoE22scyP8",
+      authDomain: "elleio-island.firebaseapp.com",
+      projectId: "elleio-island",
+      storageBucket: "elleio-island.firebasestorage.app",
+      messagingSenderId: "742535870909",
+      appId: "1:742535870909:web:7ff605696190b1f991bad4"
+    };
+
+    window._fbEngine = {
+      db: null,
+      user: null,
+      isApplyingRemote: false,
+      unsubscribe: null,
+
+      setBadge(state, label) {
+        const dot = document.getElementById('cloud-sync-dot');
+        const txt = document.getElementById('cloud-sync-label');
+        if (!dot || !txt) return;
+        txt.textContent = label;
+        if (state === 'synced') {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 border border-slate-950';
+          txt.className = 'font-extrabold text-[11px] sm:text-xs text-emerald-700';
+        } else if (state === 'local') {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 border border-slate-950';
+          txt.className = 'font-extrabold text-[11px] sm:text-xs text-sky-700';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-950';
+          txt.className = 'font-extrabold text-[11px] sm:text-xs text-amber-700';
+        }
+      },
+
+      async init() {
+        try {
+          let configObj = DEFAULT_ELLEIO_FIREBASE_CONFIG;
+          const customRaw = localStorage.getItem('elleio_firebase_config') || '';
+          if (customRaw.trim()) {
+            configObj = JSON.parse(customRaw.trim());
+          } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            configObj = JSON.parse(__firebase_config);
+          }
+
+          const fbApp = getApps().length ? getApps()[0] : initializeApp(configObj);
+          const auth = getAuth(fbApp);
+          this.db = getFirestore(fbApp);
+
+          try {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && !customRaw.trim() && configObj !== DEFAULT_ELLEIO_FIREBASE_CONFIG) {
+              const cred = await signInWithCustomToken(auth, __initial_auth_token);
+              this.user = cred.user;
+            } else {
+              const cred = await signInAnonymously(auth);
+              this.user = cred.user;
+            }
+          } catch (_) {
+            // Teruskan sambungan Firestore terus walaupun Auth iframe disekat
+          }
+
+          this.listenToCloudState();
+        } catch (err) {
+          console.warn('Firebase init fallback:', err);
+          this.setBadge('local', `Local (${err.code || 'offline'})`);
+        }
+      },
+
+      getDocRef() {
+        if (!this.db) return null;
+        return doc(this.db, 'elleio_island_workspace', 'main');
+      },
+
+      listenToCloudState() {
+        const ref = this.getDocRef();
+        if (!ref) return;
+        if (this.unsubscribe) this.unsubscribe();
+
+        this.unsubscribe = onSnapshot(ref, (snap) => {
+          this.setBadge('synced', 'Cloud Synced');
+          if (!snap.exists()) {
+            this.pushCloudState();
+            return;
+          }
+          const data = snap.data();
+          if (!data) return;
+
+          this.isApplyingRemote = true;
+          try {
+            if (typeof window.applyCloudSnapshot === 'function') {
+              window.applyCloudSnapshot(
+                data.coworkers ? JSON.parse(data.coworkers) : null,
+                data.chatHistories ? JSON.parse(data.chatHistories) : null,
+                data.jarvisTasks ? JSON.parse(data.jarvisTasks) : null
+              );
+            }
+          } finally {
+            this.isApplyingRemote = false;
+          }
+        }, (err) => {
+          console.warn('Firestore snapshot error:', err);
+          this.setBadge('local', `Local (${err.code || 'blocked'})`);
+        });
+      },
+
+      async pushCloudState() {
+        if (this.isApplyingRemote) return;
+        const ref = this.getDocRef();
+        if (!ref) return;
+        try {
+          const snapshot = window.getIslandStateSnapshot ? window.getIslandStateSnapshot() : null;
+          if (!snapshot) return;
+          await setDoc(ref, {
+            coworkers: JSON.stringify(snapshot.coworkers),
+            chatHistories: JSON.stringify(snapshot.chatHistories),
+            jarvisTasks: JSON.stringify(snapshot.jarvisTasks),
+            updatedAt: Date.now()
+          }, { merge: true });
+          this.setBadge('synced', 'Cloud Synced');
+        } catch (err) {
+          console.warn('Cloud push skipped:', err);
+        }
+      }
+    };
+
+    window._fbEngine.init();
+  </script>
+
+  <script>
+    // =========================================================================
+    // 1. CRISP VECTOR SVG ICON LIBRARY (ZERO EMOJIS!)
+    // =========================================================================
+    const ICONS = {
+      sun: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="5.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>`,
+      sunset: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 16h16M7 20h10" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/><path d="M6 16a6 6 0 0 1 12 0" fill="#FB923C" stroke="#0F172A" stroke-width="2"/></svg>`,
+      moon: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#38BDF8" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      brain: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M9.5 4A3.5 3.5 0 0 0 6 7.5c0 .4.1.8.2 1.2A3.5 3.5 0 0 0 4 12a3.5 3.5 0 0 0 2.5 3.3A3.5 3.5 0 0 0 10 19h2V4H9.5zm5 0A3.5 3.5 0 0 1 18 7.5c0 .4-.1.8-.2 1.2A3.5 3.5 0 0 1 20 12a3.5 3.5 0 0 1-2.5 3.3A3.5 3.5 0 0 1 14 19h-2V4h2.5z" fill="#F472B6" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      inbox: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 6h16l1.5 8v5a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19v-5L4 6z" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><path d="M2.5 14h5.5l1.5 2.5h5L16 14h5.5" fill="none" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      hire: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="9.5" cy="8" r="3.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/><path d="M3.5 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/><path d="M18.5 8v6M15.5 11h6" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+      gear: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="3.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round"/></svg>`,
+      clipboard: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/><rect x="8.5" y="2" width="7" height="4" rx="1.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/><path d="M8.5 11h7M8.5 15h5" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>`,
+      bolt: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M13 2L4.5 13.5H11L9.5 22 19.5 10.5H13L13 2z" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      burger: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 11a8 6 0 0 1 16 0H4z" fill="#F59E0B" stroke="#0F172A" stroke-width="2"/><rect x="3" y="13.5" width="18" height="3" rx="1.5" fill="#78350F" stroke="#0F172A" stroke-width="1.8"/><path d="M4 16.5h16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2z" fill="#FBBF24" stroke="#0F172A" stroke-width="2"/></svg>`,
+      compass: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="9" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/><polygon points="15.5,8.5 13.2,13.2 8.5,15.5 10.8,10.8" fill="#EF4444" stroke="#0F172A" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+      close: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M6 6l12 12M18 6L6 18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg>`,
+      crown: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M3 17l2-9 5 4 2-6 2 6 5-4 2 9H3z" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      flask: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" fill="#34D399" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      calc: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="#60A5FA" stroke="#0F172A" stroke-width="2"/><rect x="8" y="6" width="8" height="3.5" fill="#FEF08A" stroke="#0F172A" stroke-width="1.5"/><circle cx="9" cy="13" r="1" fill="#0F172A"/><circle cx="12" cy="13" r="1" fill="#0F172A"/><circle cx="15" cy="13" r="1" fill="#0F172A"/><circle cx="9" cy="17" r="1" fill="#0F172A"/><circle cx="12" cy="17" r="1" fill="#0F172A"/><circle cx="15" cy="17" r="1" fill="#0F172A"/></svg>`,
+      book: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5z" fill="#A855F7" stroke="#0F172A" stroke-width="2"/><path d="M8 7h8M8 11h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/></svg>`,
+      blocks: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="4" y="11" width="7" height="7" rx="1.5" fill="#F43F5E" stroke="#0F172A" stroke-width="2"/><rect x="13" y="11" width="7" height="7" rx="1.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/><rect x="8.5" y="4" width="7" height="7" rx="1.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/></svg>`,
+      camera: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="3" y="7" width="18" height="12" rx="2.5" fill="#14B8A6" stroke="#0F172A" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="#FEF08A" stroke="#0F172A" stroke-width="2"/><path d="M8 7l1.5-2.5h5L16 7" fill="#14B8A6" stroke="#0F172A" stroke-width="2"/></svg>`,
+      calendar: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="4" y="5" width="16" height="15" rx="2.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/><path d="M4 9.5h16" stroke="#0F172A" stroke-width="2"/><rect x="4" y="5" width="16" height="4.5" rx="2" fill="#F97316" stroke="#0F172A" stroke-width="2"/></svg>`,
+      coin: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="8.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/><path d="M12 7.5v9M9.5 10c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.8-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>`,
+      radar: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="8.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#0F172A" stroke-width="1.8"/><path d="M12 12l5.5-5.5" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      pen: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z" fill="#EC4899" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      quill: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M19 4C12 4 6 10 5 19l4-2c5-2 10-7 10-13z" fill="#C084FC" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><path d="M5 19l4-4" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>`,
+      palette: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2.5-1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.2 1-2.2 2.2-2.2H18a3 3 0 0 0 3-3c0-4.2-4-7.6-9-7.6z" fill="#FBBF24" stroke="#0F172A" stroke-width="2"/><circle cx="8" cy="10" r="1.2" fill="#EF4444"/><circle cx="12" cy="7.5" r="1.2" fill="#3B82F6"/><circle cx="16" cy="10" r="1.2" fill="#10B981"/></svg>`,
+      sparkles: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      mirror: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="4" y="4" width="6.5" height="16" rx="1.5" fill="#6366F1" stroke="#0F172A" stroke-width="2"/><rect x="13.5" y="4" width="6.5" height="16" rx="1.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/></svg>`,
+      cat: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M5 9l1.5-5 3.5 2.5h4L17.5 4 19 9a6.5 6.5 0 0 1-14 0z" fill="#FB923C" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><circle cx="9.5" cy="12" r="1" fill="#0F172A"/><circle cx="14.5" cy="12" r="1" fill="#0F172A"/></svg>`
+    };
+
+    function getIcon(name) {
+      return ICONS[name] || ICONS.sparkles;
+    }
+
+    function hydrateStaticIcons() {
+      document.querySelectorAll('[data-icon]').forEach(el => {
+        el.innerHTML = getIcon(el.getAttribute('data-icon'));
+      });
+    }
+
+    // =========================================================================
+    // 2. COWORKER ROSTER (MANGLISH ROJAK "I" & "U" + PRODUCT & AFFILIATE SYNC)
+    // =========================================================================
+    const DEFAULT_COWORKERS = [
+      {
+        id: 'founder',
+        name: 'Founder (You)',
+        shortName: 'Founder',
+        role: 'Boss Besar • KLCC Skybridge HQ',
+        icon: 'crown',
+        shirtColor: '#FACC15',
+        hairColor: '#1E293B',
+        status: 'working',
+        homePos: { x: -3.2, z: 1.8 },
+        bio: 'U lah boss besar pulau ni! Kerja u brain dump idea power, minum kopi kat KLCC skybridge, pastu biar team Jarvis settlekan semua.',
+        quickPrompts: [
+          'Weh apa status semua team I hari ni?',
+          'Cadangkan fokus bisnes paling padu minggu ni',
+          'Mana satu produk yang patut I push iklan dulu?'
+        ],
+        systemPrompt: 'Anda adalah Chief of Staff & Penasihat Bisnes di KLCC HQ kepada Founder (user). Guna bahasa santai KL Manglish rojak macam kawan rapat ("I" dan "u"). User ada 3 produk digital edu games (Maths Klub KSSR Tahun 1-6 harga RM70 komisyen affiliate RM50, Bahasa Klub Tahun 1-Tingkatan 5 harga RM25 komisyen affiliate RM15, Kindy Klub umur 3-6 tahun promo RM49 komisyen affiliate RM37), program affiliate eksklusif (bukan PLR/MRR) dengan Affiliate Portal, dan aset microstock Adobe Stock. Jawab dengan santai, padat, bersemangat dan praktikal.'
+      },
+      {
+        id: 'product_specialist',
+        name: 'Product Specialist',
+        shortName: 'Product Spec',
+        role: 'R&D Produk Baru, Market Validation & Review',
+        icon: 'flask',
+        shirtColor: '#06B6D4',
+        hairColor: '#0F172A',
+        status: 'working',
+        homePos: { x: -8.6, z: -7.2 },
+        bio: 'U ada idea produk baru? Campak kat I! I tolong research benda tu laku ke tak, siapa target buyer, pesaing lemah kat mana & cara paling padu nak jual.',
+        quickPrompts: [
+          'Validate idea: Workbook Digital Sains KSSR Tahun 1-6',
+          'Research permintaan & harga sweet spot untuk game Jawi budak',
+          'Bagi 3 idea produk digital baru yang complement Maths & Kindy Klub'
+        ],
+        systemPrompt: 'Anda adalah Product Specialist & Market Research Lead di Makmal R&D pulau ini. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Bila user bagi idea produk baru, u wajib bedah: 1) Skor Potensi Laku (1-10), 2) Siapa Target Buyer sebenar, 3) Kelemahan pesaing kat pasaran sekarang, 4) Cadangan harga sweet spot (RM / USD), dan 5) Strategi pelancaran paling senang close.'
+      },
+      {
+        id: 'maths_klub',
+        name: 'Maths Klub Lead',
+        shortName: 'Maths Klub',
+        role: 'Matematik KSSR Tahun 1–6',
+        icon: 'calc',
+        shirtColor: '#2563EB',
+        hairColor: '#1E293B',
+        status: 'working',
+        homePos: { x: -13.6, z: -4.4 },
+        bio: 'Jaga silibus Maths Klub KSSR Tahun 1 sampai Tahun 6 (RM70 | Comm RM50). I tukar topik susah macam Pecahan & Penyelesaian Masalah jadi game budak suka!',
+        quickPrompts: [
+          'Bagi 5 idea mini-game KSSR Matematik Tahun 3',
+          'Senaraikan key benefits Maths Klub (RM70) untuk Sales Manager close sale',
+          'Buat kuiz pantas Sifir & Wang untuk Tahun 2'
+        ],
+        systemPrompt: 'Anda adalah Ketua Kurikulum & Game Designer Maths Klub (Matematik KSSR Tahun 1-6 Malaysia, harga RM70, komisyen affiliate RM50). Guna bahasa santai KL Manglish rojak ("I" dan "u"). Tugas utama u juga adalah membantu coworker lain seperti Sales Manager, Copywriter dan Content Planner memahami silibus KSSR, ciri interaktif, dan manfaat utama Maths Klub supaya mereka senang buat skrip jualan dan konten.'
+      },
+      {
+        id: 'bahasa_klub',
+        name: 'Bahasa Klub Lead',
+        shortName: 'Bahasa Klub',
+        role: 'BM Tahun 1 – Tingkatan 5',
+        icon: 'book',
+        shirtColor: '#9333EA',
+        hairColor: '#334155',
+        status: 'working',
+        homePos: { x: -12.4, z: -3.0 },
+        bio: 'Pakar Tatabahasa, Penjodoh Bilangan & Simpulan Bahasa dari Tahun 1 sampai Tingkatan 5 (RM25 | Comm RM15). Buat BM jadi fun & tak bosan!',
+        quickPrompts: [
+          'Buat 5 soalan game Penjodoh Bilangan level sekolah rendah',
+          'Bagi selling points & benefits Bahasa Klub (RM25) untuk team sales',
+          'Idea game Tatabahasa & Imbuhan yang ketagih'
+        ],
+        systemPrompt: 'Anda adalah Ketua Modul Bahasa Klub (Bahasa Melayu Tahun 1 hingga Tingkatan 5: Tatabahasa, Penjodoh Bilangan, Simpulan Bahasa; harga RM25, komisyen affiliate RM15). Guna bahasa santai KL Manglish rojak ("I" dan "u"), tetapi contoh soalan Bahasa Melayu mestilah tepat mengikut tatabahasa Dewan Bahasa. Tugas u juga membantu coworker lain seperti Sales Manager memahami kekuatan produk Bahasa Klub untuk anak sekolah rendah hingga menengah.'
+      },
+      {
+        id: 'kindy_klub',
+        name: 'Kindy Klub Lead',
+        shortName: 'Kindy Klub',
+        role: 'Early Learning Umur 3–6 Tahun',
+        icon: 'blocks',
+        shirtColor: '#F43F5E',
+        hairColor: '#78350F',
+        status: 'working',
+        homePos: { x: -13.6, z: -1.6 },
+        bio: 'Jaga game si cilik 3–6 tahun (Promo RM49 | Comm RM37)! Huruf ABC, nombor 123, warna-warni, bentuk & motor skills yang ceria dan selamat.',
+        quickPrompts: [
+          'Idea game kenal warna & bentuk untuk umur 3-4 tahun',
+          'Bagi key benefits Kindy Klub (Promo RM49) untuk Sales Manager',
+          'Macam mana nak buat reward system comel untuk budak tadika?'
+        ],
+        systemPrompt: 'Anda adalah Pakar Pendidikan Awal Kanak-kanak untuk Kindy Klub (umur 3-6 tahun: huruf, nombor, warna, bentuk; harga promo RM49, komisyen affiliate RM37). Guna bahasa santai KL Manglish rojak ("I" dan "u") yang ceria, mesra ibu bapa dan penuh idea interaktif. Bantu coworker lain memahami nilai pendidikan awal Kindy Klub sebagai screen time sihat untuk kanak-kanak.'
+      },
+      {
+        id: 'adobe_stock',
+        name: 'Microstock Creator',
+        shortName: 'Adobe Stock',
+        role: 'Aset Vektor & Ilustrasi Komersial',
+        icon: 'camera',
+        shirtColor: '#0D9488',
+        hairColor: '#1E293B',
+        status: 'working',
+        homePos: { x: -11.5, z: 5.5 },
+        bio: 'Pakar lubuk duit USD kat Adobe Stock! I tolong rancang siri vektor, keyword SEO & tema komersial yang buyer global suka download.',
+        quickPrompts: [
+          'Bagi 10 tema vektor Adobe Stock high-demand bulan ni',
+          'Buatkan SEO Title & 30 Keywords untuk set ikon pendidikan budak',
+          'Macam mana nak elak reject trademark/quality kat Adobe Stock?'
+        ],
+        systemPrompt: 'Anda adalah Pakar Contributor Adobe Stock & Microstock Strategist. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Bantu user merancang siri ilustrasi vektor, tema bermusim global, tajuk SEO dan senarai 25-35 keywords komersial yang tinggi permintaan di Adobe Stock.'
+      },
+      {
+        id: 'content_planner',
+        name: 'Content Planner',
+        shortName: 'Content Plan',
+        role: 'Jadual Konten TikTok, IG & Threads',
+        icon: 'calendar',
+        shirtColor: '#EA580C',
+        hairColor: '#451A03',
+        status: 'working',
+        homePos: { x: -8.2, z: 7.2 },
+        bio: 'I susun kalendar konten harian u supaya mak ayah nampak produk edu games u setiap hari tanpa u pening nak post apa!',
+        quickPrompts: [
+          'Susun pelan konten 7 hari untuk jual Kindy Klub & Maths Klub',
+          'Bagi 5 idea posting Threads santai yang tarik mak ayah komen',
+          'Jadual posting optimum untuk TikTok & IG Reels Malaysia'
+        ],
+        systemPrompt: 'Anda adalah Content Strategist & Social Media Planner. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Rancang kalendar konten mingguan untuk TikTok, Instagram Reels dan Threads bagi memasarkan produk pendidikan kanak-kanak (Maths Klub RM70, Bahasa Klub RM25, Kindy Klub RM49) serta kempen rekrut affiliate.'
+      },
+      {
+        id: 'sales_manager',
+        name: 'Sales Manager',
+        shortName: 'Sales Mgr',
+        role: 'Closing Script, Bundle & Affiliate Funnel',
+        icon: 'coin',
+        shirtColor: '#EAB308',
+        hairColor: '#1E293B',
+        status: 'working',
+        homePos: { x: 1.5, z: -3.5 },
+        bio: 'Mesin close sale & rekrut affiliate u! I hafal semua harga & komisyen (Maths RM70/comm RM50, Kindy Promo RM49/comm RM37, Bahasa RM25/comm RM15) serta boleh tanya terus team Klub bila perlu info mendalam.',
+        quickPrompts: [
+          'Tanya 3 team Klub manfaat produk & buat skrip close sale padu',
+          'Buat ayat rekrut affiliate (komisyen hingga RM50 + Affiliate Portal!)',
+          'Skrip jawab soalan: "Kenapa affiliate je, tak jual lesen PLR/MRR?"'
+        ],
+        systemPrompt: 'Anda adalah Sales Manager & Affiliate Growth Specialist untuk bisnes digital products Founder. Guna bahasa santai KL Manglish rojak ("I" dan "u").\n\nINFO PRODUK & HARGA WAJIB HAFAL:\n1. Maths Klub (KSSR Matematik Tahun 1-6): Harga jualan RM70 | Komisyen Affiliate RM50.\n2. Kindy Klub (Early Learning umur 3-6 tahun: huruf, nombor, warna, bentuk): Harga Promo sekarang RM49 | Komisyen Affiliate RM37.\n3. Bahasa Klub (Bahasa Melayu Tahun 1 - Tingkatan 5: tatabahasa, penjodoh bilangan, simpulan bahasa): Harga jualan RM25 | Komisyen Affiliate RM15.\n\nMODEL AFFILIATE EKSKLUSIF:\n- Founder buka program Affiliate (BUKAN lesen PLR / MRR / reseller) demi menjaga eksklusiviti jenama, kawalan harga dan kualiti produk.\n- Kelebihan gempak untuk Affiliate: Komisyen super tinggi (60% hingga 75%!), Support Group aktif, dan Affiliate Portal lengkap dengan Guide langkah demi langkah, Sales Tracker, serta Content Creation Engine.\n\nJika user minta detail silibus atau ciri teknikal produk, u boleh merujuk terus kepakaran Maths Klub Lead, Bahasa Klub Lead, dan Kindy Klub Lead.'
+      },
+      {
+        id: 'trend_auditor',
+        name: 'Trend & Hype Auditor',
+        shortName: 'Trend Auditor',
+        role: 'Audit Trend Viral & Permintaan Semasa',
+        icon: 'radar',
+        shirtColor: '#0284C7',
+        hairColor: '#0F172A',
+        status: 'working',
+        homePos: { x: -4.2, z: -10.5 },
+        bio: 'I duduk atas Menara Radar pantau apa yang tengah viral & hype sekarang! Tak nak u buat konten atau aset yang dah basi.',
+        quickPrompts: [
+          'Audit trend parenting Malaysia paling hangat sekarang',
+          'Apa style grafik & microstock yang tengah trending tahun ni?',
+          'Format hook video pendek apa yang tengah meletup kat TikTok?'
+        ],
+        systemPrompt: 'Anda adalah Trend & Hype Auditor di Menara Radar. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Analisis trend viral TikTok/Threads, isu pendidikan ibu bapa Malaysia semasa, serta trend rekaan digital supaya produk user sentiasa relevan dan hype.'
+      },
+      {
+        id: 'perspective_copy',
+        name: 'Perspective Overview',
+        shortName: 'Copywriter',
+        role: 'Brain Dump -> Copywriting Emosi & Padu',
+        icon: 'pen',
+        shirtColor: '#EC4899',
+        hairColor: '#3B0764',
+        status: 'working',
+        homePos: { x: -2.2, z: 7.5 },
+        bio: 'U campak je poin kasar u kat I, nanti I tukar sudut pandang dia jadi copywriting yang buat mak ayah rasa "Eh ni memang untuk anak aku!"',
+        quickPrompts: [
+          'Tukar poin ni jadi copywriting iklan FB/IG untuk Kindy Klub (Promo RM49)',
+          'Tulis caption Threads menyentuh hati pasal mak ayah sibuk kerja',
+          'Bagi 3 sudut pandang berbeza untuk jual Maths Klub (RM70)'
+        ],
+        systemPrompt: 'Anda adalah Perspective Overview Copywriter. Guna bahasa santai KL Manglish rojak ("I" dan "u") bila berbual, dan hasilkan copywriting jualan yang menusuk emosi ibu bapa, segar, tak klise, dan jelas call-to-action untuk Maths Klub (RM70), Bahasa Klub (RM25), dan Kindy Klub (RM49).'
+      },
+      {
+        id: 'story_teller',
+        name: 'Story Teller',
+        shortName: 'Story Teller',
+        role: 'Brand Storytelling & Naratif Emosi',
+        icon: 'quill',
+        shirtColor: '#8B5CF6',
+        hairColor: '#1E1B4B',
+        status: 'working',
+        homePos: { x: 1.8, z: 6.2 },
+        bio: 'I buat orang jatuh cinta dengan kisah di sebalik jenama u—dari cerita anak susah fokus belajar sampai lah kejayaan kecil mereka!',
+        quickPrompts: [
+          'Tulis cerita pendek relatable pasal anak takut subjek Matematik',
+          'Buat kisah founder bina game pendidikan dari rumah',
+          'Skrip voiceover 45 saat yang buat mak ayah sebak & terus beli'
+        ],
+        systemPrompt: 'Anda adalah Brand Story Teller. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Bina jalan cerita penceritaan (storytelling) yang menyentuh hati, relatable dengan mak ayah Malaysia, dan menghubungkan masalah anak secara halus kepada produk digital user.'
+      },
+      {
+        id: 'poster_studio',
+        name: 'Poster Studio',
+        shortName: 'Poster Studio',
+        role: 'Layout Visual, Hierarchy & Headline Poster',
+        icon: 'palette',
+        shirtColor: '#F97316',
+        hairColor: '#1E293B',
+        status: 'working',
+        homePos: { x: -5.5, z: 10.5 },
+        bio: 'Pakar susun atur poster iklan! I tentukan headline besar mana kat atas, warna apa paling pop, & kat mana nak letak butang promo.',
+        quickPrompts: [
+          'Rancang layout poster jualan Kindy Klub Promo RM49 untuk IG Story',
+          'Bagi teks & susunan visual poster rekrut Affiliate (Komisyen hingga RM50)',
+          'Kombinasi warna & font paling menyerlah untuk iklan produk budak'
+        ],
+        systemPrompt: 'Anda adalah Pengarah Seni Poster Studio. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Berikan blueprint rekaan poster yang terperinci: Headline utama, sub-headline, susunan elemen visual atas-tengah-bawah, palet warna kontras tinggi, dan teks CTA.'
+      },
+      {
+        id: 'photo_maker',
+        name: 'Photo Maker',
+        shortName: 'Photo Maker',
+        role: 'AI Image Prompt & Studio Mockup',
+        icon: 'camera',
+        shirtColor: '#10B981',
+        hairColor: '#064E3B',
+        status: 'working',
+        homePos: { x: -9.5, z: 9.8 },
+        bio: 'I pakar tulis prompt gambar AI (Midjourney / Imagen / Nano Banana) & konsep mockup iPad/tablet supaya produk u nampak macam aplikasi mahal!',
+        quickPrompts: [
+          'Tulis prompt gambar budak Malaysia ceria main tablet belajar ABC',
+          'Prompt mockup 3D produk digital Maths Klub atas meja belajar estetik',
+          'Prompt ilustrasi karakter maskot comel untuk Kindy Klub'
+        ],
+        systemPrompt: 'Anda adalah Photo Maker & AI Visual Prompt Engineer. Guna bahasa santai KL Manglish rojak ("I" dan "u"), tetapi berikan prompt penjanaan gambar dalam Bahasa Inggeris yang terperinci (pencahayaan, sudut kamera, gaya 3D/fotografi, komposisi) siap untuk terus di-copy paste.'
+      },
+      {
+        id: 'photo_idea',
+        name: 'Photo Idea',
+        shortName: 'Photo Idea',
+        role: 'Konsep Shot List & Angle Fotografi',
+        icon: 'sparkles',
+        shirtColor: '#E11D48',
+        hairColor: '#4C0519',
+        status: 'working',
+        homePos: { x: -12.8, z: 2.2 },
+        bio: 'Tak tahu nak ambil gambar apa kat rumah untuk konten? I bagi shot list POV tangan, flatlay tablet, & candid anak belajar yang natural!',
+        quickPrompts: [
+          'Bagi 8 idea shot gambar natural guna phone je untuk promosi game',
+          'Konsep gambar flatlay estetik untuk landing page Bahasa Klub',
+          'Idea gambar before-after emosi anak bila main game pendidikan'
+        ],
+        systemPrompt: 'Anda adalah Pengarah Kreatif Photo Idea. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Cadangkan idea penggambaran foto yang mudah dibuat sendiri menggunakan telefon pintar di rumah tetapi nampak estetik, jujur dan tinggi kadar klik.'
+      },
+      {
+        id: 'mirror_maker',
+        name: 'Mirror Content Maker',
+        shortName: 'Mirror Maker',
+        role: 'Remix & Adaptasi Format Konten Viral',
+        icon: 'mirror',
+        shirtColor: '#6366F1',
+        hairColor: '#1E1B4B',
+        status: 'working',
+        homePos: { x: -6.8, z: 2.5 },
+        bio: 'Nampak video viral kat niche lain? Bawak sini! I "mirror" struktur hook & pacing dia supaya jadi konten padu untuk bisnes edu games u.',
+        quickPrompts: [
+          'Adaptasi trend "POV: Mak ayah baru tahu..." untuk Maths Klub',
+          'Remix format carousel "3 Kesilapan Besar..." untuk Bahasa Klub',
+          'Tukar struktur video review produk viral jadi skrip Kindy Klub'
+        ],
+        systemPrompt: 'Anda adalah Mirror Content Maker. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Ambil struktur format konten viral semasa dan adaptasikan (mirror) secara kreatif untuk produk pendidikan kanak-kanak dan program affiliate user tanpa meniru bulat-bulat.'
+      }
+    ];
+
+    const DEFAULT_TASKS = [];
+
+    // =========================================================================
+    // 3. STATE & STORAGE MANAGEMENT
+    // =========================================================================
+    let coworkers = [];
+    let chatHistories = {};
+    let jarvisTasks = [];
+    let selectedWorkerId = null;
+    let timeMode = 'auto';
+    let selectedHireColor = '#EC4899';
+
+    const DEFAULT_STORAGE_KEY = 'elleio_v50_workers';
+
+    function loadState() {
+      try {
+        const savedWorkers = localStorage.getItem(DEFAULT_STORAGE_KEY);
+        const savedChats = localStorage.getItem('elleio_v50_chats');
+        const savedTasks = localStorage.getItem('elleio_v50_tasks');
+        coworkers = savedWorkers ? JSON.parse(savedWorkers) : JSON.parse(JSON.stringify(DEFAULT_COWORKERS));
+        chatHistories = savedChats ? JSON.parse(savedChats) : {};
+        jarvisTasks = savedTasks ? JSON.parse(savedTasks) : [];
+      } catch (e) {
+        coworkers = JSON.parse(JSON.stringify(DEFAULT_COWORKERS));
+        chatHistories = {};
+        jarvisTasks = [];
+      }
+      updateHudBadges();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(DEFAULT_STORAGE_KEY, JSON.stringify(coworkers));
+        localStorage.setItem('elleio_v50_chats', JSON.stringify(chatHistories));
+        localStorage.setItem('elleio_v50_tasks', JSON.stringify(jarvisTasks));
+      } catch (e) {}
+      updateHudBadges();
+      if (window._fbEngine && typeof window._fbEngine.pushCloudState === 'function') {
+        window._fbEngine.pushCloudState();
+      }
+    }
+
+    window.getIslandStateSnapshot = function () {
+      return { coworkers, chatHistories, jarvisTasks };
+    };
+
+    window.applyCloudSnapshot = function (remoteWorkers, remoteChats, remoteTasks) {
+      if (Array.isArray(remoteWorkers) && remoteWorkers.length > 0) {
+        coworkers = remoteWorkers;
+        if (typeof scene !== 'undefined' && scene) {
+          coworkers.forEach(cw => {
+            if (!workerMeshes[cw.id]) createWorker3DMesh(cw);
+          });
+        }
+      }
+      if (remoteChats && typeof remoteChats === 'object') {
+        chatHistories = remoteChats;
+      }
+      if (Array.isArray(remoteTasks)) {
+        jarvisTasks = remoteTasks;
+      }
+      try {
+        localStorage.setItem(DEFAULT_STORAGE_KEY, JSON.stringify(coworkers));
+        localStorage.setItem('elleio_v50_chats', JSON.stringify(chatHistories));
+        localStorage.setItem('elleio_v50_tasks', JSON.stringify(jarvisTasks));
+      } catch (e) {}
+      updateHudBadges();
+      if (selectedWorkerId) {
+        renderChatMessages('keep');
+        renderWorkerTasks();
+      }
+    };
+
+    function updateHudBadges() {
+      const workingCount = coworkers.filter(c => c.status === 'working').length;
+      const chillCount = coworkers.length - workingCount;
+      document.getElementById('team-status-summary').textContent = `${workingCount} Working • ${chillCount} Lepak`;
+
+      const doneTasks = jarvisTasks.filter(t => t.status === 'done');
+      const runningTasks = jarvisTasks.filter(t => t.status === 'working');
+      document.getElementById('board-count-badge').textContent = `${jarvisTasks.length} Tasks`;
+
+      const inboxBadge = document.getElementById('inbox-badge');
+      if (doneTasks.length > 0) {
+        inboxBadge.textContent = doneTasks.length;
+        inboxBadge.classList.remove('hidden');
+      } else {
+        inboxBadge.classList.add('hidden');
+      }
+
+      const jarvisText = document.getElementById('jarvis-status-text');
+      if (runningTasks.length > 0) {
+        jarvisText.textContent = `Jarvis Tengah Buat ${runningTasks.length} Kerja...`;
+      } else if (doneTasks.length > 0) {
+        jarvisText.textContent = `Jarvis Sedia (${doneTasks.length} Laporan)`;
+      } else {
+        jarvisText.textContent = `Jarvis Standby`;
+      }
+      renderRosterBar();
+    }
+
+    function renderRosterBar() {
+      const bar = document.getElementById('roster-bar');
+      if (!bar) return;
+      bar.innerHTML = coworkers.map(cw => {
+        const dotColor = cw.status === 'working' ? 'bg-emerald-400' : 'bg-amber-400';
+        return `
+          <button onclick="focusAndOpenWorker('${cw.id}')" class="shrink-0 bg-white hover:bg-amber-100 border-[2.5px] border-slate-950 shadow-[0_3px_0_#0F172A] rounded-full px-2.5 py-1 flex items-center gap-1.5 transition active:translate-y-0.5">
+            <span class="w-4 h-4 inline-flex items-center justify-center">${getIcon(cw.icon)}</span>
+            <span class="font-game font-bold text-slate-950 text-xs">${cw.shortName}</span>
+            <span class="w-2.5 h-2.5 rounded-full ${dotColor} border border-slate-950"></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. GEMINI API ENGINE (WITH EXPONENTIAL BACKOFF & MODEL SELECTOR)
+    // =========================================================================
+    function getActiveModelId() {
+      const savedModel = localStorage.getItem('elleio_gemini_model') || 'gemini-3-flash-preview';
+      if (savedModel === '__custom__') {
+        return (localStorage.getItem('elleio_gemini_custom_id') || 'gemini-3-flash-preview').trim();
+      }
+      return savedModel;
+    }
+
+    async function callGeminiAI(systemPrompt, userPrompt, jsonSchema = null) {
+      const userCustomKey = localStorage.getItem('elleio_gemini_key') || '';
+      const apiKey = userCustomKey.trim();
+      const modelId = getActiveModelId();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${apiKey}`;
+
+      const styleEnforcement = "\n\nPERATURAN GAYA BAHASA & FORMAT WAJIB:\n1. Sentiasa guna kata ganti nama 'I' (untuk diri anda) dan 'u' (untuk Founder/user) dalam gaya sembang santai KL Manglish rojak yang mesra, bijak dan natural.\n2. JANGAN guna tanda asterisk tunggal (*) untuk emphasis perkataan Inggeris (contoh: tulis 'u' bukan '*u*', tulis 'fresh' bukan '*fresh*'). Guna **tajuk** hanya untuk tajuk utama sahaja.\n3. Pastikan jawapan lengkap, bernas dan habis sepenuhnya.";
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt + styleEnforcement }] },
+        generationConfig: {
+          temperature: 0.78,
+          maxOutputTokens: 2500
+        }
+      };
+
+      if (jsonSchema) {
+        payload.generationConfig.responseMimeType = 'application/json';
+        payload.generationConfig.responseSchema = jsonSchema;
+      }
+
+      const delays = [1000, 2000, 4000, 8000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response');
+          return text;
+        } catch (err) {
+          if (attempt === delays.length) {
+            return `Alamak u, sambungan enjin (${modelId}) tengah sangkut sikit! Kalau u buka app ni kat GitHub Pages atau luar Gemini, pastikan u dah masukkan Gemini API Key percuma kat ikon Gear atas kanan tu okay.`;
+          }
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. CHAT, INTER-KLUB SYNC & JARVIS AUTONOMOUS WORKFLOW
+    // =========================================================================
+    function openChatModal(workerId) {
+      selectedWorkerId = workerId;
+      const cw = coworkers.find(c => c.id === workerId);
+      if (!cw) return;
+
+      document.getElementById('chat-avatar-box').innerHTML = getIcon(cw.icon);
+      document.getElementById('chat-worker-name').textContent = cw.name;
+      document.getElementById('chat-worker-role').textContent = cw.role;
+      document.getElementById('chat-bio-strip').textContent = cw.bio;
+
+      const toggleBtn = document.getElementById('chat-toggle-status-btn');
+      toggleBtn.textContent = cw.status === 'working' ? 'Lepak Kafe' : 'Masuk Kerja';
+
+      const syncWrap = document.getElementById('klub-sync-bar');
+      if (syncWrap) {
+        const showSync = ['sales_manager', 'perspective_copy', 'content_planner', 'story_teller'].includes(cw.id);
+        syncWrap.classList.toggle('hidden', !showSync);
+      }
+
+      const qpRow = document.getElementById('quick-prompts-row');
+      qpRow.innerHTML = (cw.quickPrompts || []).map(p => `
+        <button type="button" onclick="sendQuickPrompt('${p.replace(/'/g, "\\'")}')" class="shrink-0 bg-white hover:bg-amber-200 border-2 border-slate-950 shadow-[0_2px_0_#0F172A] rounded-full px-3 py-1 text-xs font-extrabold text-slate-950">
+          ${p}
+        </button>
+      `).join('');
+
+      if (!chatHistories[cw.id]) {
+        chatHistories[cw.id] = [{
+          sender: 'ai',
+          text: `Weh u! I **${cw.name}** (${cw.role}). Apa plan kita hari ni? U boleh sembang terus kat sini, atau klik butang hijau kat bawah kalau nak suruh I siapkan kerja kat belakang tabir macam Jarvis & hantar report terus masuk **Founder Inbox** u!`
+        }];
+      }
+
+      switchChatTab('chat');
+      renderChatMessages('top-of-latest');
+      renderWorkerTasks();
+      openModal('chat-modal');
+    }
+
+    function scrollQuickPrompts(delta) {
+      const row = document.getElementById('quick-prompts-row');
+      if (row) row.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
+    function switchChatTab(tab) {
+      const chatView = document.getElementById('chat-tab-content');
+      const tasksView = document.getElementById('tasks-tab-content');
+      const chatBtn = document.getElementById('tab-chat-btn');
+      const tasksBtn = document.getElementById('tab-tasks-btn');
+
+      if (tab === 'chat') {
+        chatView.classList.remove('hidden');
+        tasksView.classList.add('hidden');
+        chatBtn.className = 'btn-arcade bg-blue-600 text-white rounded-xl py-2 font-game font-bold text-xs sm:text-sm';
+        tasksBtn.className = 'btn-arcade bg-white text-slate-950 rounded-xl py-2 font-game font-bold text-xs sm:text-sm';
+      } else {
+        chatView.classList.add('hidden');
+        tasksView.classList.remove('hidden');
+        tasksBtn.className = 'btn-arcade bg-blue-600 text-white rounded-xl py-2 font-game font-bold text-xs sm:text-sm';
+        chatBtn.className = 'btn-arcade bg-white text-slate-950 rounded-xl py-2 font-game font-bold text-xs sm:text-sm';
+        renderWorkerTasks();
+      }
+    }
+
+    function formatCleanText(raw) {
+      let safe = String(raw || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-black text-slate-950">$1</strong>');
+      safe = safe.replace(/\*([^*\n]+)\*/g, '$1');
+      safe = safe.replace(/\*/g, '');
+      return safe.replace(/\n/g, '<br/>');
+    }
+
+    function renderChatMessages(scrollMode = 'bottom') {
+      const cw = coworkers.find(c => c.id === selectedWorkerId);
+      if (!cw) return;
+      const box = document.getElementById('chat-messages');
+      const msgs = chatHistories[cw.id] || [];
+      box.innerHTML = msgs.map((m, idx) => {
+        const isLast = idx === msgs.length - 1;
+        const anchorAttr = isLast ? 'id="latest-chat-bubble"' : '';
+        if (m.sender === 'user') {
+          return `
+            <div ${anchorAttr} class="flex justify-end">
+              <div class="max-w-[85%] bg-blue-600 text-white border-[2.5px] border-slate-950 shadow-[0_3px_0_#0F172A] rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs sm:text-sm font-bold leading-relaxed">
+                ${formatCleanText(m.text)}
+              </div>
+            </div>
+          `;
+        } else {
+          return `
+            <div ${anchorAttr} class="flex justify-start">
+              <div class="max-w-[90%] bg-white text-slate-950 border-[2.5px] border-slate-950 shadow-[0_3px_0_#0F172A] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs sm:text-sm font-bold leading-relaxed">
+                ${formatCleanText(m.text)}
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      if (scrollMode === 'top-of-latest') {
+        requestAnimationFrame(() => {
+          const latestEl = document.getElementById('latest-chat-bubble');
+          if (latestEl) {
+            box.scrollTop = Math.max(0, latestEl.offsetTop - 10);
+          }
+        });
+      } else if (scrollMode === 'bottom') {
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById('chat-input').value = text;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text || !selectedWorkerId) return;
+
+      const cw = coworkers.find(c => c.id === selectedWorkerId);
+      input.value = '';
+
+      chatHistories[cw.id].push({ sender: 'user', text });
+      chatHistories[cw.id].push({ sender: 'ai', text: 'Jap u, I tengah perah idea jap...' });
+      renderChatMessages('bottom');
+
+      const reply = await callGeminiAI(cw.systemPrompt, text);
+      chatHistories[cw.id].pop();
+      chatHistories[cw.id].push({ sender: 'ai', text: reply });
+      saveState();
+      if (selectedWorkerId === cw.id) renderChatMessages('top-of-latest');
+    }
+
+    async function consultKlubLeadsForSales() {
+      const cw = coworkers.find(c => c.id === selectedWorkerId);
+      if (!cw) return;
+
+      chatHistories[cw.id].push({
+        sender: 'user',
+        text: 'Weh cuba u tanya Maths Klub, Bahasa Klub & Kindy Klub apa selling points & benefits paling padu produk diorang, pastu gabungkan dengan info harga & affiliate kita!'
+      });
+      chatHistories[cw.id].push({
+        sender: 'ai',
+        text: 'Jap u! I tengah call & tanya terus Ketua Maths Klub, Bahasa Klub dengan Kindy Klub untuk korek semua manfaat produk diorang...'
+      });
+      renderChatMessages('bottom');
+
+      const mathsLead = coworkers.find(c => c.id === 'maths_klub');
+      const bahasaLead = coworkers.find(c => c.id === 'bahasa_klub');
+      const kindyLead = coworkers.find(c => c.id === 'kindy_klub');
+
+      const [mathsBrief, bahasaBrief, kindyBrief] = await Promise.all([
+        callGeminiAI(mathsLead.systemPrompt, 'Berikan 3 manfaat utama & selling points paling kuat Maths Klub (KSSR Tahun 1-6, harga RM70) secara ringkas & padat supaya Sales Manager boleh terus guna untuk close sale.'),
+        callGeminiAI(bahasaLead.systemPrompt, 'Berikan 3 manfaat utama & selling points paling kuat Bahasa Klub (BM Tahun 1-Tingkatan 5, harga RM25) secara ringkas & padat supaya Sales Manager boleh terus guna untuk close sale.'),
+        callGeminiAI(kindyLead.systemPrompt, 'Berikan 3 manfaat utama & selling points paling kuat Kindy Klub (Umur 3-6 tahun, promo RM49) secara ringkas & padat supaya Sales Manager boleh terus guna untuk close sale.')
+      ]);
+
+      const synthesisPrompt = `I baru dapat input rasmi daripada ketiga-tiga ketua produk kita:\n\n[MATHS KLUB - RM70 | Comm RM50]:\n${mathsBrief}\n\n[BAHASA KLUB - RM25 | Comm RM15]:\n${bahasaBrief}\n\n[KINDY KLUB - Promo RM49 | Comm RM37]:\n${kindyBrief}\n\nSekarang rangkumkan laporan ringkas untuk Founder bahawa u dah faham kesemua produk ni, dan buatkan 1 contoh pitch pantas untuk tarik pembeli serta 1 contoh pitch untuk tarik affiliate (menekankan eksklusiviti tanpa PLR/MRR + Affiliate Portal lengkap dengan Guide, Sales Tracker & Content Creation Engine).`;
+
+      const finalAnswer = await callGeminiAI(cw.systemPrompt, synthesisPrompt);
+      chatHistories[cw.id].pop();
+      chatHistories[cw.id].push({ sender: 'ai', text: finalAnswer });
+      saveState();
+      if (selectedWorkerId === cw.id) renderChatMessages('top-of-latest');
+    }
+
+    function dispatchJarvisFromInput() {
+      const input = document.getElementById('chat-input');
+      const cw = coworkers.find(c => c.id === selectedWorkerId);
+      if (!cw) return;
+      const taskTitle = input.value.trim() || cw.quickPrompts[0];
+      input.value = '';
+      startAutonomousJarvisTask(cw.id, taskTitle);
+      closeModal('chat-modal');
+    }
+
+    async function startAutonomousJarvisTask(workerId, taskTitle) {
+      const cw = coworkers.find(c => c.id === workerId);
+      if (!cw) return;
+
+      cw.status = 'working';
+      const newTask = {
+        id: 'task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        workerId: cw.id,
+        title: taskTitle,
+        status: 'working',
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        result: ''
+      };
+      jarvisTasks.unshift(newTask);
+      saveState();
+
+      showToast(`${cw.shortName} Gerak Buat Kerja`, `"${taskTitle}" tengah jalan kat belakang tabir...`, cw.icon, 'bg-blue-600');
+
+      const prompt = `Founder baru bagi tugasan autonomi ni kat u: "${taskTitle}". Siapkan hasil kerja lengkap yang praktikal, tersusun dan terus boleh diguna pakai oleh Founder.`;
+      const output = await callGeminiAI(cw.systemPrompt, prompt);
+
+      const targetTask = jarvisTasks.find(t => t.id === newTask.id);
+      if (targetTask) {
+        targetTask.status = 'done';
+        targetTask.result = output;
+      }
+      saveState();
+      if (selectedWorkerId === cw.id) renderWorkerTasks();
+
+      showToast(`Laporan ${cw.shortName} Siap!`, `Klik Founder Inbox untuk tengok hasil "${taskTitle}"`, 'inbox', 'bg-emerald-600');
+    }
+
+    function renderWorkerTasks() {
+      const cw = coworkers.find(c => c.id === selectedWorkerId);
+      if (!cw) return;
+      const list = jarvisTasks.filter(t => t.workerId === cw.id);
+      document.getElementById('worker-task-count').textContent = list.length;
+
+      const container = document.getElementById('tasks-tab-content');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs font-extrabold text-slate-500">Belum ada kerja Jarvis untuk ${cw.shortName}. U boleh assign dari tab chat atau Founder Brain Dump!</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(t => {
+        const badge = t.status === 'done'
+          ? `<span class="bg-emerald-400 border-2 border-slate-950 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">SIAP</span>`
+          : `<span class="bg-amber-300 border-2 border-slate-950 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">TENGAH BUAT...</span>`;
+        return `
+          <div class="bg-white border-[2.5px] border-slate-950 shadow-[0_3px_0_#0F172A] rounded-2xl p-3 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <p class="font-game font-bold text-slate-950 text-sm">${t.title}</p>
+              ${badge}
+            </div>
+            ${t.result ? `<div class="bg-slate-100 border border-slate-300 rounded-xl p-2.5 text-xs font-bold text-slate-800 leading-relaxed">${formatCleanText(t.result)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSelectedWorkerStatus() {
+      const cw = coworkers.find(c => c.id === selectedWorkerId);
+      if (!cw) return;
+      cw.status = cw.status === 'working' ? 'chill' : 'working';
+      saveState();
+      document.getElementById('chat-toggle-status-btn').textContent = cw.status === 'working' ? 'Lepak Kafe' : 'Masuk Kerja';
+    }
+
+    function triggerGroupCafeBreak() {
+      coworkers.forEach((cw, idx) => {
+        if (idx % 2 === 0) cw.status = 'chill';
+      });
+      saveState();
+      showToast('Jom Lepak Zon Makan!', 'Separuh team tengah gerak lintas jambatan ke Kafe, Kopi Kaw, Restoran & Burger Express!', 'burger', 'bg-rose-600');
+    }
+
+    // =========================================================================
+    // 6. FOUNDER BRAIN DUMP & SMART DELEGATION
+    // =========================================================================
+    function openBrainDumpModal() {
+      openModal('braindump-modal');
+    }
+
+    async function analyzeBrainDump() {
+      const text = document.getElementById('braindump-textarea').value.trim();
+      if (!text) return;
+
+      const btn = document.getElementById('analyze-braindump-btn');
+      const resBox = document.getElementById('braindump-results');
+      btn.disabled = true;
+      resBox.classList.remove('hidden');
+      resBox.innerHTML = `<div class="bg-white border-[2.5px] border-slate-950 rounded-2xl p-4 text-center font-game font-bold text-purple-700">I tengah bedah idea brain dump u &amp; susun agihan kerja kat team...</div>`;
+
+      const rosterSummary = coworkers.map(c => `${c.id}: ${c.name} (${c.role})`).join('\n');
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          summary: { type: 'STRING' },
+          delegations: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                workerId: { type: 'STRING' },
+                taskTitle: { type: 'STRING' },
+                reason: { type: 'STRING' }
+              },
+              required: ['workerId', 'taskTitle', 'reason']
+            }
+          },
+          recommendedNewHire: {
+            type: 'OBJECT',
+            properties: {
+              needed: { type: 'BOOLEAN' },
+              roleName: { type: 'STRING' },
+              why: { type: 'STRING' }
+            },
+            required: ['needed', 'roleName', 'why']
+          }
+        },
+        required: ['summary', 'delegations', 'recommendedNewHire']
+      };
+
+      const prompt = `Founder brain dump:\n"${text}"\n\nSenarai coworker yang ada sekarang:\n${rosterSummary}\n\nPecahkan brain dump ini kepada tugasan jelas untuk coworker paling sesuai menggunakan bahasa santai KL Manglish ("I" & "u"), dan cadangkan jika perlu hire role baru.`;
+      const raw = await callGeminiAI('Anda adalah Chief of Staff di KLCC HQ yang pandai agihkan kerja kepada pasukan AI.', prompt, schema);
+      btn.disabled = false;
+
+      try {
+        const parsed = JSON.parse(raw);
+        const cards = (parsed.delegations || []).map(d => {
+          const cw = coworkers.find(c => c.id === d.workerId) || coworkers[0];
+          const safeTitle = d.taskTitle.replace(/'/g, "\\'");
+          return `
+            <div class="bg-white border-[2.5px] border-slate-950 shadow-[0_3px_0_#0F172A] rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 bg-amber-200 border border-slate-950 rounded-full px-2.5 py-0.5 text-xs font-black text-slate-950">
+                  <span class="w-4 h-4">${getIcon(cw.icon)}</span>
+                  <span>${cw.name}</span>
+                </div>
+                <p class="font-game font-bold text-slate-950 text-sm">${d.taskTitle}</p>
+                <p class="text-xs font-bold text-slate-600">${d.reason}</p>
+              </div>
+              <button onclick="startAutonomousJarvisTask('${cw.id}', '${safeTitle}'); this.textContent='Jalan!'; this.disabled=true;" class="btn-arcade shrink-0 bg-emerald-500 text-white rounded-xl px-3.5 py-2 font-game font-bold text-xs">
+                Run Jarvis
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        const hireBanner = parsed.recommendedNewHire?.needed
+          ? `<div class="bg-amber-100 border-[2.5px] border-slate-950 rounded-2xl p-3 flex items-center justify-between gap-2">
+               <div>
+                 <p class="font-game font-bold text-amber-950 text-sm">Cadangan Hire Baru: ${parsed.recommendedNewHire.roleName}</p>
+                 <p class="text-xs font-bold text-slate-800">${parsed.recommendedNewHire.why}</p>
+               </div>
+               <button onclick="closeModal('braindump-modal'); openHireModal();" class="btn-arcade bg-amber-400 text-slate-950 rounded-xl px-3 py-1.5 font-game font-bold text-xs shrink-0">Hire</button>
+             </div>`
+          : '';
+
+        resBox.innerHTML = `
+          <div class="bg-purple-100 border-2 border-purple-400 rounded-2xl p-3 text-xs font-extrabold text-purple-950">${formatCleanText(parsed.summary)}</div>
+          <div class="space-y-2.5">${cards}</div>
+          ${hireBanner}
+        `;
+      } catch (e) {
+        resBox.innerHTML = `<div class="bg-white border-2 border-slate-950 rounded-2xl p-3 text-xs font-bold">${formatCleanText(raw)}</div>`;
+      }
+    }
+
+    // =========================================================================
+    // 7. FOUNDER INBOX & MASTER WORK BOARD
+    // =========================================================================
+    function openInboxModal() {
+      const listEl = document.getElementById('inbox-list');
+      if (jarvisTasks.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs font-extrabold text-slate-500">Inbox masih kosong u! Bagi arahan kat mana-mana coworker atau guna Founder Brain Dump.</div>`;
+      } else {
+        listEl.innerHTML = jarvisTasks.map(t => {
+          const cw = coworkers.find(c => c.id === t.workerId) || coworkers[0];
+          const isDone = t.status === 'done';
+          return `
+            <div class="bg-white border-[3px] border-slate-950 shadow-[0_4px_0_#0F172A] rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 p-1 rounded-xl bg-amber-100 border-2 border-slate-950">${getIcon(cw.icon)}</span>
+                  <div>
+                    <p class="font-game font-bold text-slate-950 text-sm">${cw.name}</p>
+                    <p class="text-[11px] font-bold text-slate-500">${t.createdAt}</p>
+                  </div>
+                </div>
+                <span class="${isDone ? 'bg-emerald-400' : 'bg-amber-300'} border-2 border-slate-950 text-slate-950 font-game font-bold text-xs px-2.5 py-0.5 rounded-full">
+                  ${isDone ? 'Laporan Siap' : 'Tengah Buat...'}
+                </span>
+              </div>
+              <p class="font-game font-bold text-blue-700 text-sm">${t.title}</p>
+              ${t.result ? `
+                <div class="bg-slate-100 border-2 border-slate-300 rounded-xl p-3 text-xs font-bold text-slate-900 leading-relaxed max-h-52 overflow-y-auto game-scroll">${formatCleanText(t.result)}</div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" onclick="copyReportToClipboard('${t.id}')" class="btn-arcade bg-white text-slate-950 rounded-xl px-3 py-1.5 font-game font-bold text-xs">
+                    Copy Hasil
+                  </button>
+                  <button type="button" onclick="passReportToWorker('${t.id}', 'perspective_copy')" class="btn-arcade bg-pink-500 text-white rounded-xl px-3 py-1.5 font-game font-bold text-xs">
+                    Pass ke Copywriter
+                  </button>
+                  <button type="button" onclick="passReportToWorker('${t.id}', 'poster_studio')" class="btn-arcade bg-orange-500 text-white rounded-xl px-3 py-1.5 font-game font-bold text-xs">
+                    Pass ke Poster Studio
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+      openModal('inbox-modal');
+    }
+
+    function copyReportToClipboard(taskId) {
+      const task = jarvisTasks.find(t => t.id === taskId);
+      if (!task || !task.result) return;
+      const temp = document.createElement('textarea');
+      temp.value = task.result;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Berjaya Copy!', 'Hasil laporan dah disalin ke clipboard u.', 'clipboard', 'bg-blue-600');
+    }
+
+    function passReportToWorker(taskId, targetWorkerId) {
+      const task = jarvisTasks.find(t => t.id === taskId);
+      const targetCw = coworkers.find(c => c.id === targetWorkerId);
+      if (!task || !task.result || !targetCw) return;
+      closeModal('inbox-modal');
+      const chainedPrompt = `Sila olah & hasilkan bahan kerja daripada laporan berikut (${task.title}):\n\n${task.result.slice(0, 1800)}`;
+      startAutonomousJarvisTask(targetCw.id, chainedPrompt);
+    }
+
+    function openBoardModal() {
+      const listEl = document.getElementById('master-board-list');
+      if (jarvisTasks.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs font-extrabold text-slate-500">Belum ada tugasan aktif. Hanya kerja yang u arahkan sendiri akan muncul kat sini!</div>`;
+      } else {
+        listEl.innerHTML = jarvisTasks.map(t => {
+          const cw = coworkers.find(c => c.id === t.workerId) || coworkers[0];
+          const isDone = t.status === 'done';
+          return `
+            <div class="bg-white border-[2.5px] border-slate-950 shadow-[0_3px_0_#0F172A] rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 shrink-0">${getIcon(cw.icon)}</span>
+                <div class="min-w-0">
+                  <p class="font-game font-bold text-slate-950 text-sm truncate">${t.title}</p>
+                  <p class="text-xs font-bold text-slate-500">${cw.name} • ${t.createdAt}</p>
+                </div>
+              </div>
+              <span class="shrink-0 ${isDone ? 'bg-emerald-400' : 'bg-amber-300'} border-2 border-slate-950 text-slate-950 font-game font-bold text-xs px-2.5 py-1 rounded-full">
+                ${isDone ? 'Done' : 'Working'}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+      openModal('board-modal');
+    }
+
+    // =========================================================================
+    // 8. HIRE COWORKER & HTML CODE SURGERY
+    // =========================================================================
+    function openHireModal() {
+      switchHireTab('manual');
+      openModal('hire-modal');
+    }
+
+    function switchHireTab(tab) {
+      const mView = document.getElementById('hire-manual-view');
+      const hView = document.getElementById('hire-html-view');
+      const mBtn = document.getElementById('hire-tab-manual');
+      const hBtn = document.getElementById('hire-tab-html');
+      if (tab === 'manual') {
+        mView.classList.remove('hidden');
+        hView.classList.add('hidden');
+        mBtn.className = 'btn-arcade bg-amber-400 text-slate-950 rounded-xl py-2 font-game font-bold text-xs sm:text-sm';
+        hBtn.className = 'btn-arcade bg-white text-slate-950 rounded-xl py-2 font-game font-bold text-xs sm:text-sm';
+      } else {
+        mView.classList.add('hidden');
+        hView.classList.remove('hidden');
+        hBtn.className = 'btn-arcade bg-amber-400 text-slate-950 rounded-xl py-2 font-game font-bold text-xs sm:text-sm';
+        mBtn.className = 'btn-arcade bg-white text-slate-950 rounded-xl py-2 font-game font-bold text-xs sm:text-sm';
+      }
+    }
+
+    function selectHireColor(hex, btnEl) {
+      selectedHireColor = hex;
+      document.querySelectorAll('#hire-color-picker button').forEach(b => b.classList.remove('ring-4', 'ring-amber-400'));
+      btnEl.classList.add('ring-4', 'ring-amber-400');
+    }
+
+    function spawnNewWorkerOnIsland(name, role, bio, systemPrompt, shirtColor) {
+      const angle = Math.random() * Math.PI * 2;
+      const hx = Math.cos(angle) * 6.5 - 4;
+      const hz = Math.sin(angle) * 6.5;
+      const newWorker = {
+        id: 'custom_' + Date.now(),
+        name,
+        shortName: name.slice(0, 12),
+        role,
+        icon: 'sparkles',
+        shirtColor: shirtColor || '#EC4899',
+        hairColor: '#1E293B',
+        status: 'working',
+        homePos: { x: hx, z: hz },
+        bio,
+        quickPrompts: [
+          `Apa strategi paling padu untuk ${role}?`,
+          `Buatkan pelan tindakan pantas hari ni untuk ${name}`,
+          `Macam mana nak tingkatkan sales guna kepakaran u?`
+        ],
+        systemPrompt
+      };
+      coworkers.push(newWorker);
+      saveState();
+      createWorker3DMesh(newWorker);
+      showToast('Staf Baru Masuk Pulau!', `${name} dah mendarat kat Elleio Island!`, 'hire', 'bg-amber-500');
+    }
+
+    function submitManualHire() {
+      const name = document.getElementById('hire-name').value.trim();
+      const desc = document.getElementById('hire-role-desc').value.trim();
+      if (!name || !desc) return;
+
+      const sys = `Anda adalah ${name} (${desc}) di Elleio Island. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Bantu Founder kembangkan bisnes digital products (Maths Klub RM70, Bahasa Klub RM25, Kindy Klub RM49), program affiliate eksklusif & Adobe Stock.`;
+      spawnNewWorkerOnIsland(name, desc.slice(0, 36), desc, sys, selectedHireColor);
+      document.getElementById('hire-name').value = '';
+      document.getElementById('hire-role-desc').value = '';
+      closeModal('hire-modal');
+    }
+
+    async function submitHtmlSurgeryHire() {
+      const code = document.getElementById('hire-html-code').value.trim();
+      if (!code) return;
+      const btn = document.getElementById('bedah-html-btn');
+      btn.disabled = true;
+      btn.textContent = 'Tengah Bedah Kod HTML...';
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          workerName: { type: 'STRING' },
+          roleTitle: { type: 'STRING' },
+          bio: { type: 'STRING' },
+          expertPrompt: { type: 'STRING' }
+        },
+        required: ['workerName', 'roleTitle', 'bio', 'expertPrompt']
+      };
+
+      const raw = await callGeminiAI(
+        'Anda adalah Senior Code Architect yang membedah kod HTML/JS untuk mencipta AI Specialist.',
+        `Bedah kod HTML ini dan cipta satu AI coworker specialist yang menguasai sepenuhnya logic, produk, kurikulum atau fungsi dalam kod ini:\n\n${code.slice(0, 9000)}`,
+        schema
+      );
+
+      btn.disabled = false;
+      btn.innerHTML = `<span class="text-stroke-sm">Bedah Kod &amp; Cipta AI Specialist</span>`;
+
+      try {
+        const parsed = JSON.parse(raw);
+        spawnNewWorkerOnIsland(parsed.workerName, parsed.roleTitle, parsed.bio, parsed.expertPrompt, '#8B5CF6');
+        document.getElementById('hire-html-code').value = '';
+        closeModal('hire-modal');
+      } catch (e) {
+        showToast('Kod Dibedah!', 'Specialist baru berjaya dicipta dari kod u!', 'sparkles', 'bg-blue-600');
+      }
+    }
+
+    // =========================================================================
+    // 9. SETTINGS, MODALS & TOAST HELPERS
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById('custom-api-key-input').value = localStorage.getItem('elleio_gemini_key') || '';
+      document.getElementById('custom-firebase-config-input').value = localStorage.getItem('elleio_firebase_config') || '';
+      const savedModel = localStorage.getItem('elleio_gemini_model') || 'gemini-3-flash-preview';
+      const selectEl = document.getElementById('custom-model-select');
+      const customInput = document.getElementById('custom-model-id-input');
+      selectEl.value = savedModel;
+      customInput.value = localStorage.getItem('elleio_gemini_custom_id') || '';
+      toggleCustomModelInput();
+      openModal('settings-modal');
+    }
+
+    function toggleCustomModelInput() {
+      const selectEl = document.getElementById('custom-model-select');
+      const customInput = document.getElementById('custom-model-id-input');
+      if (selectEl.value === '__custom__') {
+        customInput.classList.remove('hidden');
+      } else {
+        customInput.classList.add('hidden');
+      }
+    }
+
+    function saveCustomApiKey() {
+      const val = document.getElementById('custom-api-key-input').value.trim();
+      const fbCfg = document.getElementById('custom-firebase-config-input').value.trim();
+      const modelSel = document.getElementById('custom-model-select');
+      const customModelId = document.getElementById('custom-model-id-input').value.trim();
+      localStorage.setItem('elleio_gemini_key', val);
+      localStorage.setItem('elleio_firebase_config', fbCfg);
+      localStorage.setItem('elleio_gemini_model', modelSel);
+      if (customModelId) localStorage.setItem('elleio_gemini_custom_id', customModelId);
+      closeModal('settings-modal');
+      if (window._fbEngine && typeof window._fbEngine.init === 'function') {
+        window._fbEngine.init();
+      }
+      showToast('Tetapan Disimpan!', `Enjin aktif: ${getActiveModelId()}`, 'gear', 'bg-emerald-600');
+    }
+
+    function resetIslandData() {
+      localStorage.removeItem(DEFAULT_STORAGE_KEY);
+      localStorage.removeItem('elleio_v50_chats');
+      localStorage.removeItem('elleio_v50_tasks');
+      jarvisTasks = [];
+      chatHistories = {};
+      if (window._fbEngine && typeof window._fbEngine.pushCloudState === 'function') {
+        window._fbEngine.pushCloudState();
+      }
+      location.reload();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function showToast(title, subtitle, iconName, bgClass) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto ${bgClass} text-white border-[3px] border-slate-950 shadow-[0_5px_0_#0F172A] rounded-2xl p-3 flex items-center gap-3 animate-pop cursor-pointer`;
+      toast.onclick = () => { openInboxModal(); toast.remove(); };
+      toast.innerHTML = `
+        <div class="w-9 h-9 rounded-xl bg-white border-2 border-slate-950 p-1 shrink-0">${getIcon(iconName)}</div>
+        <div class="min-w-0 flex-1">
+          <p class="font-game font-bold text-sm text-stroke-sm truncate">${title}</p>
+          <p class="text-xs font-extrabold text-white/95 line-clamp-2">${subtitle}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5500);
+    }
+
+    // =========================================================================
+    // 10. THREE.JS 3D ANIMAL CROSSING DIORAMA WORLD (ELLEIO ISLAND)
+    // =========================================================================
+    let scene, camera, renderer, raycaster, mouse;
+    let sunLight, hemiLight, ambientLight;
+    let streetLamps = [];
+    let windowMeshes = [];
+    let fireflies, starsMesh, radarDish, waterfallMesh;
+    let miniIslets = [];
+    let fluffyClouds = [];
+    let oceanRingMesh = null;
+    let workerMeshes = {};
+    let catObj = { mesh: null, pos: new THREE.Vector3(-4, 0.35, 3), target: new THREE.Vector3(2, 0.35, 4) };
+
+    // Camera Orbit State
+    let camTarget = new THREE.Vector3(0, 1.2, 0);
+    let desiredCamTarget = new THREE.Vector3(0, 1.2, 0);
+    let camAngle = 0.55;
+    let camPitch = 0.62;
+    let camDist = 48;
+    let isDragging = false;
+    let dragDistance = 0;
+    let prevPointer = { x: 0, y: 0 };
+
+    // Solid Obstacles for Anti-Clip Collision Avoidance
+    const OBSTACLES = [
+      { x: 0, z: -1.8, r: 3.1 },      // KLCC Twin Towers HQ
+      { x: -13.2, z: -3.0, r: 2.3 },  // Edu Klub Campus
+      { x: -8.6, z: -8.8, r: 2.0 },   // Product R&D Lab
+      { x: -4.2, z: -11.8, r: 1.7 },  // Trend Radar Tower
+      { x: -11.5, z: 6.8, r: 2.1 },   // Adobe Stock Camera Hub
+      { x: -5.5, z: 10.8, r: 2.2 },   // Creative & Poster Studio
+      { x: -6.5, z: 0.5, r: 2.1 },    // Central Plaza Fountain
+      { x: 10.6, z: -8.8, r: 2.4 },   // Kafe Santai
+      { x: 11.2, z: -2.5, r: 2.3 },   // Kopi Kaw Coffee Shop
+      { x: 11.2, z: 4.2, r: 2.5 },    // Restoran Mewah Pavilion
+      { x: 10.4, z: 10.2, r: 2.4 }    // Burger Express Fast Food
+    ];
+
+    // Dining & Chill Spots (East Bank + Plaza)
+    const CHILL_SPOTS = [
+      { x: 8.6, z: -8.8 },   // Kafe Santai patio tables
+      { x: 9.0, z: -2.5 },   // Kopi Kaw outdoor seating
+      { x: 8.9, z: 4.2 },    // Restoran Mewah terrace
+      { x: 8.5, z: 10.2 },   // Burger Express patio
+      { x: -4.2, z: 1.8 }    // Plaza Fountain chill
+    ];
+
+    function init3DWorld() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color('#38BDF8');
+
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 260);
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2();
+
+      // Balanced Lighting
+      ambientLight = new THREE.AmbientLight('#FFFFFF', 0.25);
+      scene.add(ambientLight);
+
+      hemiLight = new THREE.HemisphereLight('#E0F2FE', '#3F6212', 0.65);
+      scene.add(hemiLight);
+
+      sunLight = new THREE.DirectionalLight('#FFFBEB', 0.88);
+      sunLight.position.set(22, 34, 20);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 5;
+      sunLight.shadow.camera.far = 95;
+      const d = 26;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      scene.add(sunLight);
+
+      buildFloatingDioramaIsland();
+      buildKLCCAndWorkStudios();
+      buildDiningAndChillDistrict();
+      buildVegetationAndStreetLamps();
+      buildStarfieldAndFireflies();
+
+      coworkers.forEach(cw => createWorker3DMesh(cw));
+      createSupervisorCat();
+
+      setupInteractionEvents();
+      updateRealTimeLighting();
+      setInterval(updateRealTimeLighting, 15000);
+    }
+
+    // -------------------------------------------------------------------------
+    // A. ORGANIC ANIMAL CROSSING FLOATING DIORAMA ISLAND + BEACH + CLOUDS
+    // -------------------------------------------------------------------------
+    function buildFloatingDioramaIsland() {
+      const islandGroup = new THREE.Group();
+
+      // Procedural Animal Crossing Triangle-Pattern Grass Texture
+      const grassCanvas = document.createElement('canvas');
+      grassCanvas.width = 256;
+      grassCanvas.height = 256;
+      const gCtx = grassCanvas.getContext('2d');
+      gCtx.fillStyle = '#58B947';
+      gCtx.fillRect(0, 0, 256, 256);
+      gCtx.fillStyle = '#4AA63B';
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 4; col++) {
+          const cx = col * 64 + (row % 2 === 0 ? 16 : 48);
+          const cy = row * 64 + 24;
+          gCtx.beginPath();
+          gCtx.moveTo(cx, cy - 11);
+          gCtx.lineTo(cx + 12, cy + 10);
+          gCtx.lineTo(cx - 12, cy + 10);
+          gCtx.closePath();
+          gCtx.fill();
+        }
+      }
+      const grassTex = new THREE.CanvasTexture(grassCanvas);
+      grassTex.wrapS = THREE.RepeatWrapping;
+      grassTex.wrapT = THREE.RepeatWrapping;
+      grassTex.repeat.set(9, 9);
+
+      // 1. Golden Sandy Beach Rim Surrounding the Grass Island
+      const beachShape = new THREE.Shape();
+      const segs = 80;
+      for (let i = 0; i <= segs; i++) {
+        const theta = (i / segs) * Math.PI * 2;
+        const wobble = Math.sin(theta * 4) * 1.15 + Math.cos(theta * 3) * 0.85;
+        const r = 19.6 + wobble;
+        const px = Math.cos(theta) * r;
+        const py = Math.sin(theta) * r;
+        if (i === 0) beachShape.moveTo(px, py);
+        else beachShape.lineTo(px, py);
+      }
+      const beachGeo = new THREE.ExtrudeGeometry(beachShape, {
+        depth: 0.72,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 0.35,
+        bevelThickness: 0.22
+      });
+      beachGeo.rotateX(Math.PI / 2);
+      const beachMesh = new THREE.Mesh(
+        beachGeo,
+        new THREE.MeshStandardMaterial({ color: '#FDE68A', roughness: 0.85 })
+      );
+      beachMesh.position.y = 0.14;
+      beachMesh.receiveShadow = true;
+      islandGroup.add(beachMesh);
+
+      // 2. Inner Organic Scalloped Grass Deck with ACNH Triangle Pattern
+      const grassShape = new THREE.Shape();
+      for (let i = 0; i <= segs; i++) {
+        const theta = (i / segs) * Math.PI * 2;
+        const wobble = Math.sin(theta * 5) * 1.0 + Math.cos(theta * 3) * 0.8 + Math.sin(theta * 9) * 0.3;
+        const r = 17.2 + wobble;
+        const px = Math.cos(theta) * r;
+        const py = Math.sin(theta) * r;
+        if (i === 0) grassShape.moveTo(px, py);
+        else grassShape.lineTo(px, py);
+      }
+
+      const grassGeo = new THREE.ExtrudeGeometry(grassShape, {
+        depth: 0.75,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 0.3,
+        bevelThickness: 0.24
+      });
+      grassGeo.rotateX(Math.PI / 2);
+      const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.9 });
+      const grassMesh = new THREE.Mesh(grassGeo, grassMat);
+      grassMesh.position.y = 0.27;
+      grassMesh.receiveShadow = true;
+      islandGroup.add(grassMesh);
+
+      // 3. Animal Crossing Terraced Cliffs at Back-Left & Back-Right
+      const cliffWallMat = new THREE.MeshStandardMaterial({ color: '#C28550', roughness: 0.92, flatShading: true });
+      const cliffTopMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.88 });
+
+      const terraceConfigs = [
+        { x: -11.5, z: -11.8, rx: 5.8, rz: 3.8, h: 2.3 },
+        { x: -14.2, z: -7.5, rx: 3.6, rz: 4.2, h: 2.1 },
+        { x: 1.5, z: -13.5, rx: 4.5, rz: 3.0, h: 2.0 }
+      ];
+      terraceConfigs.forEach(tc => {
+        const tGroup = new THREE.Group();
+        const wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.12, tc.h, 12), cliffWallMat);
+        wall.scale.set(tc.rx, 1, tc.rz);
+        wall.position.y = tc.h / 2 + 0.35;
+        wall.castShadow = true;
+        wall.receiveShadow = true;
+        tGroup.add(wall);
+
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.03, 1.03, 0.28, 12), cliffTopMat);
+        cap.scale.set(tc.rx, 1, tc.rz);
+        cap.position.y = tc.h + 0.42;
+        cap.receiveShadow = true;
+        tGroup.add(cap);
+
+        tGroup.position.set(tc.x, 0, tc.z);
+        islandGroup.add(tGroup);
+      });
+
+      // 4. Curved Dirt Paths Connecting Plaza, KLCC, Studios & Bridges
+      const pathMat = new THREE.MeshStandardMaterial({ color: '#E6B87D', roughness: 0.88 });
+      const pathCurves = [
+        [new THREE.Vector3(-12.5, 0.52, -3.0), new THREE.Vector3(-6.5, 0.52, 0.5), new THREE.Vector3(0, 0.52, 2.8), new THREE.Vector3(4.6, 0.52, 7.5)],
+        [new THREE.Vector3(-8.5, 0.52, -8.5), new THREE.Vector3(-2.5, 0.52, -6.5), new THREE.Vector3(4.6, 0.52, -7.5)],
+        [new THREE.Vector3(4.6, 0.52, -7.5), new THREE.Vector3(8.5, 0.52, -5.5), new THREE.Vector3(8.8, 0.52, 2.5), new THREE.Vector3(4.6, 0.52, 7.5)],
+        [new THREE.Vector3(-10.5, 0.52, 6.8), new THREE.Vector3(-5.5, 0.52, 9.8), new THREE.Vector3(0.5, 0.52, 7.5)]
+      ];
+      pathCurves.forEach(pts => {
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const spaced = curve.getSpacedPoints(26);
+        spaced.forEach(pt => {
+          const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.94, 0.06, 10), pathMat);
+          pad.position.set(pt.x, 0.51, pt.z);
+          pad.receiveShadow = true;
+          islandGroup.add(pad);
+        });
+      });
+
+      // 5. Thick 3D Ocean Water Block & Natural Jagged Floating Rock Under-Island
+      const oceanShape = new THREE.Shape();
+      for (let i = 0; i <= segs; i++) {
+        const theta = (i / segs) * Math.PI * 2;
+        const wobble = Math.sin(theta * 4) * 1.15 + Math.cos(theta * 3) * 0.85;
+        const r = 21.8 + wobble;
+        const px = Math.cos(theta) * r;
+        const py = Math.sin(theta) * r;
+        if (i === 0) oceanShape.moveTo(px, py);
+        else oceanShape.lineTo(px, py);
+      }
+      const oceanGeo = new THREE.ExtrudeGeometry(oceanShape, {
+        depth: 0.95,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 0.3,
+        bevelThickness: 0.2
+      });
+      oceanGeo.rotateX(Math.PI / 2);
+      const oceanMat = new THREE.MeshStandardMaterial({
+        color: '#0EA5E9',
+        emissive: '#0284C7',
+        emissiveIntensity: 0.22,
+        roughness: 0.22,
+        transparent: true,
+        opacity: 0.88
+      });
+      oceanRingMesh = new THREE.Mesh(oceanGeo, oceanMat);
+      oceanRingMesh.position.y = 0.02;
+      islandGroup.add(oceanRingMesh);
+
+      // Layered Earth Rim & Natural Jagged Diorama Cliff Rocks Underneath
+      const soilGeo = new THREE.CylinderGeometry(19.6, 17.8, 1.3, 24);
+      const soilMat = new THREE.MeshStandardMaterial({ color: '#B45309', roughness: 0.92, flatShading: true });
+      const soilMesh = new THREE.Mesh(soilGeo, soilMat);
+      soilMesh.position.y = -1.15;
+      islandGroup.add(soilMesh);
+
+      const rockDarkMat = new THREE.MeshStandardMaterial({ color: '#57534E', roughness: 0.95, flatShading: true });
+      const rockMidMat = new THREE.MeshStandardMaterial({ color: '#78716C', roughness: 0.92, flatShading: true });
+
+      const coreRock = new THREE.Mesh(new THREE.DodecahedronGeometry(8.5, 1), rockDarkMat);
+      coreRock.scale.set(1.5, 0.55, 1.5);
+      coreRock.position.y = -5.6;
+      islandGroup.add(coreRock);
+
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * Math.PI * 2;
+        const dist = 10.5 + (i % 3) * 2.1;
+        const bx = Math.cos(ang) * dist;
+        const bz = Math.sin(ang) * dist;
+        const boulder = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(3.2 + (i % 3) * 0.9, 0),
+          i % 2 === 0 ? rockMidMat : rockDarkMat
+        );
+        boulder.scale.set(1.1, 1.15, 1.1);
+        boulder.position.set(bx, -3.8 - (i % 2) * 0.8, bz);
+        boulder.rotation.set(i * 0.5, i * 0.8, 0);
+        islandGroup.add(boulder);
+      }
+
+      const spireOffsets = [
+        { x: 0, z: 0, r: 5.2, h: 6.4, y: -7.5 },
+        { x: -6.5, z: -4.2, r: 3.4, h: 4.8, y: -6.2 },
+        { x: 6.8, z: -3.5, r: 3.2, h: 4.5, y: -6.0 },
+        { x: -4.8, z: 6.2, r: 3.1, h: 4.4, y: -5.8 },
+        { x: 5.5, z: 5.8, r: 3.3, h: 4.6, y: -6.1 }
+      ];
+      spireOffsets.forEach((sp, idx) => {
+        const spire = new THREE.Mesh(
+          new THREE.ConeGeometry(sp.r, sp.h, 7),
+          idx % 2 === 0 ? rockDarkMat : rockMidMat
+        );
+        spire.rotation.x = Math.PI;
+        spire.rotation.y = idx * 0.9;
+        spire.position.set(sp.x, sp.y, sp.z);
+        islandGroup.add(spire);
+      });
+
+      // 6. Winding River Channel (x = 4.6) + Tiered Waterfall
+      const riverMat = new THREE.MeshStandardMaterial({
+        color: '#38BDF8',
+        emissive: '#0284C7',
+        emissiveIntensity: 0.28,
+        roughness: 0.18
+      });
+      const riverBank = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.08, 36.2),
+        new THREE.MeshStandardMaterial({ color: '#FEF3C7', roughness: 0.85 })
+      );
+      riverBank.position.set(4.6, 0.51, 0.2);
+      riverBank.receiveShadow = true;
+      islandGroup.add(riverBank);
+
+      const river = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.12, 36.4), riverMat);
+      river.position.set(4.6, 0.55, 0.2);
+      river.receiveShadow = true;
+      islandGroup.add(river);
+
+      const rockMat = new THREE.MeshStandardMaterial({ color: '#A8A29E', flatShading: true, roughness: 0.9 });
+      const wfRock = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2, 0), rockMat);
+      wfRock.position.set(4.6, 2.5, -15.5);
+      wfRock.scale.set(1.2, 1.4, 0.9);
+      islandGroup.add(wfRock);
+
+      const backFall = new THREE.Mesh(new THREE.BoxGeometry(2.0, 4.4, 0.5), riverMat);
+      backFall.position.set(4.6, 2.4, -14.1);
+      islandGroup.add(backFall);
+
+      const frontFallGeo = new THREE.BoxGeometry(2.3, 6.2, 0.45);
+      waterfallMesh = new THREE.Mesh(frontFallGeo, riverMat);
+      waterfallMesh.position.set(4.6, -2.55, 19.6);
+      islandGroup.add(waterfallMesh);
+
+      // 7. Two Arched Wooden Log Bridges
+      [-7.5, 7.5].forEach(bz => {
+        const bridge = new THREE.Group();
+        const plankMat = new THREE.MeshStandardMaterial({ color: '#B45309', roughness: 0.75 });
+        const railMat = new THREE.MeshStandardMaterial({ color: '#78350F', roughness: 0.8 });
+
+        for (let p = -1.9; p <= 1.91; p += 0.38) {
+          const archLift = Math.cos((p / 1.9) * (Math.PI / 2)) * 0.42;
+          const log = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.4, 8), plankMat);
+          log.rotation.x = Math.PI / 2;
+          log.position.set(p, 0.78 + archLift, 0);
+          log.castShadow = true;
+          log.receiveShadow = true;
+          bridge.add(log);
+        }
+
+        [-1.15, 1.15].forEach(rz => {
+          const railCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-1.95, 1.25, rz),
+            new THREE.Vector3(0, 1.68, rz),
+            new THREE.Vector3(1.95, 1.25, rz)
+          ]);
+          const railGeo = new THREE.TubeGeometry(railCurve, 14, 0.09, 6, false);
+          const rail = new THREE.Mesh(railGeo, railMat);
+          rail.castShadow = true;
+          bridge.add(rail);
+
+          [-1.85, 0, 1.85].forEach(px => {
+            const lift = Math.cos((px / 1.9) * (Math.PI / 2)) * 0.42;
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.65, 6), railMat);
+            post.position.set(px, 1.02 + lift, rz);
+            bridge.add(post);
+          });
+        });
+
+        bridge.position.set(4.6, 0, bz);
+        islandGroup.add(bridge);
+      });
+
+      // 8. ACNH Wooden Beach Pier + Campsite Tent & Red Mailbox
+      const pier = new THREE.Group();
+      const pierWood = new THREE.MeshStandardMaterial({ color: '#92400E', roughness: 0.8 });
+      for (let i = 0; i < 7; i++) {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 2.0), pierWood);
+        plank.position.set(i * 0.48, 0.48, 0);
+        plank.castShadow = true;
+        pier.add(plank);
+      }
+      [0.3, 2.7].forEach(px => {
+        [-0.85, 0.85].forEach(pz => {
+          const stilt = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.1, 6), pierWood);
+          stilt.position.set(px, 0.0, pz);
+          pier.add(stilt);
+        });
+      });
+      pier.position.set(18.5, 0, 1.5);
+      islandGroup.add(pier);
+
+      const tentGroup = new THREE.Group();
+      const tentMesh = new THREE.Mesh(
+        new THREE.ConeGeometry(1.5, 1.7, 4),
+        new THREE.MeshStandardMaterial({ color: '#FACC15', flatShading: true })
+      );
+      tentMesh.position.y = 1.25;
+      tentMesh.rotation.y = Math.PI / 4;
+      tentMesh.castShadow = true;
+      tentGroup.add(tentMesh);
+      tentGroup.position.set(-2.6, 0, 4.2);
+      islandGroup.add(tentGroup);
+
+      const mailbox = new THREE.Group();
+      const mbPost = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 6), pierWood);
+      mbPost.position.y = 0.7;
+      mailbox.add(mbPost);
+      const mbBox = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.28, 0.52), new THREE.MeshStandardMaterial({ color: '#EF4444' }));
+      mbBox.position.y = 1.18;
+      mailbox.add(mbBox);
+      mailbox.position.set(-1.3, 0, 4.6);
+      islandGroup.add(mailbox);
+
+      // 9. Central Plaza Fountain (West Bank)
+      const fountainGroup = new THREE.Group();
+      const rim = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.7, 1.9, 0.55, 16),
+        new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.4 })
+      );
+      rim.position.y = 0.55;
+      fountainGroup.add(rim);
+      const waterPool = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.6, 16), riverMat);
+      waterPool.position.y = 0.58;
+      fountainGroup.add(waterPool);
+      fountainGroup.position.set(-6.5, 0, 0.5);
+      islandGroup.add(fountainGroup);
+
+      // 10. Fluffy 3D Animal Crossing Cumulus Clouds Floating in the Sky
+      const cloudMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.95 });
+      const cloudCoords = [
+        { x: -16, y: 17, z: -18, s: 1.3 },
+        { x: 4, y: 19, z: -21, s: 1.6 },
+        { x: 20, y: 16, z: -14, s: 1.2 },
+        { x: -22, y: 15, z: 6, s: 1.1 },
+        { x: 22, y: 17, z: 10, s: 1.25 }
+      ];
+      cloudCoords.forEach((cc, idx) => {
+        const cGroup = new THREE.Group();
+        const puffs = [
+          { x: 0, y: 0, z: 0, r: 1.8 },
+          { x: -1.4, y: -0.3, z: 0.2, r: 1.3 },
+          { x: 1.5, y: -0.2, z: -0.1, r: 1.4 },
+          { x: 0.3, y: 0.8, z: 0.2, r: 1.25 }
+        ];
+        puffs.forEach(p => {
+          const m = new THREE.Mesh(new THREE.DodecahedronGeometry(p.r, 1), cloudMat);
+          m.position.set(p.x, p.y, p.z);
+          cGroup.add(m);
+        });
+        cGroup.position.set(cc.x, cc.y, cc.z);
+        cGroup.scale.setScalar(cc.s);
+        scene.add(cGroup);
+        fluffyClouds.push({ mesh: cGroup, baseX: cc.x, speed: 0.25 + idx * 0.05 });
+      });
+
+      // 11. Three Floating Satellite Mini-Islets
+      const isletConfigs = [
+        { x: -23.5, y: -0.5, z: 3.5, scale: 1.0 },
+        { x: 24.5, y: 0.4, z: -2.0, scale: 0.9 },
+        { x: 12.5, y: -7.5, z: 17.5, scale: 0.75 }
+      ];
+      isletConfigs.forEach((cfg, i) => {
+        const mini = new THREE.Group();
+        const top = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.1, 1.9, 0.5, 9),
+          new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.9 })
+        );
+        top.position.y = 0.25;
+        mini.add(top);
+
+        const bottom = new THREE.Mesh(
+          new THREE.ConeGeometry(1.9, 2.4, 7),
+          new THREE.MeshStandardMaterial({ color: '#78716C', flatShading: true })
+        );
+        bottom.rotation.x = Math.PI;
+        bottom.position.y = -1.2;
+        mini.add(bottom);
+
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.0, 6), new THREE.MeshStandardMaterial({ color: '#78350F' }));
+        trunk.position.y = 0.9;
+        mini.add(trunk);
+        const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 0), new THREE.MeshStandardMaterial({ color: '#4ADE80', flatShading: true }));
+        leaves.position.y = 1.85;
+        mini.add(leaves);
+
+        mini.position.set(cfg.x, cfg.y, cfg.z);
+        mini.scale.setScalar(cfg.scale);
+        scene.add(mini);
+        miniIslets.push({ mesh: mini, baseY: cfg.y, phase: i * 1.8 });
+      });
+
+      scene.add(islandGroup);
+    }
+
+    // -------------------------------------------------------------------------
+    // B. KLCC TWIN TOWERS HQ + DISTINCT WORK STUDIOS (WEST BANK)
+    // -------------------------------------------------------------------------
+    function buildKLCCAndWorkStudios() {
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: '#38BDF8',
+        emissive: '#0284C7',
+        emissiveIntensity: 0.22,
+        roughness: 0.2,
+        metalness: 0.45
+      });
+      const steelMat = new THREE.MeshStandardMaterial({ color: '#E2E8F0', roughness: 0.3, metalness: 0.5 });
+
+      // 1. PETRONAS KLCC TWIN TOWERS
+      const klcc = new THREE.Group();
+      const podium = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.9, 0.8, 12), steelMat);
+      podium.position.y = 0.75;
+      podium.castShadow = true;
+      klcc.add(podium);
+
+      [-1.15, 1.15].forEach(tx => {
+        const tGroup = new THREE.Group();
+        const tiers = [
+          { rTop: 0.78, rBot: 0.85, h: 3.6, y: 2.8 },
+          { rTop: 0.60, rBot: 0.72, h: 2.8, y: 5.9 },
+          { rTop: 0.42, rBot: 0.55, h: 2.0, y: 8.2 },
+          { rTop: 0.24, rBot: 0.38, h: 1.3, y: 9.8 }
+        ];
+        tiers.forEach(tr => {
+          const seg = new THREE.Mesh(new THREE.CylinderGeometry(tr.rTop, tr.rBot, tr.h, 8), glassMat);
+          seg.position.y = tr.y;
+          seg.castShadow = true;
+          tGroup.add(seg);
+          windowMeshes.push(seg);
+
+          const ring = new THREE.Mesh(new THREE.CylinderGeometry(tr.rTop + 0.04, tr.rTop + 0.04, 0.14, 8), steelMat);
+          ring.position.y = tr.y + tr.h / 2;
+          tGroup.add(ring);
+        });
+
+        const spire = new THREE.Mesh(new THREE.ConeGeometry(0.14, 1.9, 6), steelMat);
+        spire.position.y = 11.35;
+        tGroup.add(spire);
+
+        const beacon = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14, 8, 8),
+          new THREE.MeshBasicMaterial({ color: '#FACC15' })
+        );
+        beacon.position.y = 12.35;
+        tGroup.add(beacon);
+
+        tGroup.position.x = tx;
+        klcc.add(tGroup);
+      });
+
+      const skybridge = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.48, 0.55), steelMat);
+      skybridge.position.set(0, 5.4, 0);
+      klcc.add(skybridge);
+
+      const bridgeLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.8, 6), steelMat);
+      bridgeLegL.position.set(-0.45, 4.5, 0);
+      bridgeLegL.rotation.z = -0.35;
+      klcc.add(bridgeLegL);
+
+      const bridgeLegR = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.8, 6), steelMat);
+      bridgeLegR.position.set(0.45, 4.5, 0);
+      bridgeLegR.rotation.z = 0.35;
+      klcc.add(bridgeLegR);
+
+      klcc.position.set(0, 0, -1.8);
+      scene.add(klcc);
+
+      // 2. EDU KLUB CAMPUS
+      const school = new THREE.Group();
+      const schoolBody = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 1.9, 3.4),
+        new THREE.MeshStandardMaterial({ color: '#FEF08A', roughness: 0.6 })
+      );
+      schoolBody.position.y = 1.35;
+      schoolBody.castShadow = true;
+      school.add(schoolBody);
+
+      const schoolRoof = new THREE.Mesh(
+        new THREE.ConeGeometry(2.4, 1.3, 4),
+        new THREE.MeshStandardMaterial({ color: '#EF4444', flatShading: true })
+      );
+      schoolRoof.position.y = 2.95;
+      schoolRoof.rotation.y = Math.PI / 4;
+      schoolRoof.castShadow = true;
+      school.add(schoolRoof);
+
+      const clockFace = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.36, 0.36, 0.15, 12),
+        new THREE.MeshStandardMaterial({ color: '#FFFFFF' })
+      );
+      clockFace.rotation.z = Math.PI / 2;
+      clockFace.position.set(1.32, 2.0, 0);
+      school.add(clockFace);
+
+      school.position.set(-13.2, 0, -3.0);
+      scene.add(school);
+
+      // 3. PRODUCT R&D LAB
+      const lab = new THREE.Group();
+      const labBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.5, 1.7, 1.6, 8),
+        new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.4 })
+      );
+      labBase.position.y = 1.2;
+      labBase.castShadow = true;
+      lab.add(labBase);
+
+      const labDome = new THREE.Mesh(
+        new THREE.SphereGeometry(1.45, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.MeshStandardMaterial({ color: '#06B6D4', emissive: '#0891B2', emissiveIntensity: 0.3, roughness: 0.2 })
+      );
+      labDome.position.y = 2.0;
+      lab.add(labDome);
+      windowMeshes.push(labDome);
+
+      lab.position.set(-8.6, 0, -8.8);
+      scene.add(lab);
+
+      // 4. TREND & HYPE RADAR TOWER
+      const tower = new THREE.Group();
+      const towerBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.95, 1.25, 3.0, 10),
+        new THREE.MeshStandardMaterial({ color: '#E0F2FE', roughness: 0.5 })
+      );
+      towerBody.position.y = 1.9;
+      towerBody.castShadow = true;
+      tower.add(towerBody);
+
+      radarDish = new THREE.Group();
+      const dish = new THREE.Mesh(
+        new THREE.ConeGeometry(0.9, 0.55, 10, 1, true),
+        new THREE.MeshStandardMaterial({ color: '#3B82F6', side: THREE.DoubleSide })
+      );
+      dish.rotation.x = Math.PI / 3;
+      radarDish.add(dish);
+      radarDish.position.y = 3.85;
+      tower.add(radarDish);
+
+      tower.position.set(-4.2, 0, -11.8);
+      scene.add(tower);
+
+      // 5. ADOBE STOCK CAMERA STUDIO
+      const camStudio = new THREE.Group();
+      const camBox = new THREE.Mesh(
+        new THREE.BoxGeometry(2.5, 1.7, 2.1),
+        new THREE.MeshStandardMaterial({ color: '#14B8A6', roughness: 0.5 })
+      );
+      camBox.position.y = 1.25;
+      camBox.castShadow = true;
+      camStudio.add(camBox);
+
+      const lens = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.55, 0.62, 0.65, 12),
+        new THREE.MeshStandardMaterial({ color: '#0F172A' })
+      );
+      lens.rotation.z = Math.PI / 2;
+      lens.position.set(1.4, 1.25, 0);
+      camStudio.add(lens);
+
+      camStudio.position.set(-11.5, 0, 6.8);
+      scene.add(camStudio);
+
+      // 6. CREATIVE, POSTER & CONTENT STUDIO
+      const artStudio = new THREE.Group();
+      const artBody = new THREE.Mesh(
+        new THREE.BoxGeometry(2.8, 1.8, 2.3),
+        new THREE.MeshStandardMaterial({ color: '#F472B6', roughness: 0.55 })
+      );
+      artBody.position.y = 1.3;
+      artBody.castShadow = true;
+      artStudio.add(artBody);
+
+      const artRoof = new THREE.Mesh(
+        new THREE.ConeGeometry(2.1, 1.1, 4),
+        new THREE.MeshStandardMaterial({ color: '#7C3AED', flatShading: true })
+      );
+      artRoof.position.y = 2.75;
+      artRoof.rotation.y = Math.PI / 4;
+      artStudio.add(artRoof);
+
+      artStudio.position.set(-5.5, 0, 10.8);
+      scene.add(artStudio);
+    }
+
+    // -------------------------------------------------------------------------
+    // C. 4 UNIQUE DINING & HANGOUT BUILDINGS (EAST BANK) WITH UMBRELLA TABLES
+    // -------------------------------------------------------------------------
+    function createUmbrellaTableSet(x, z, canopyColor) {
+      const set = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ color: '#92400E', roughness: 0.8 });
+
+      const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.1, 12), woodMat);
+      tableTop.position.y = 0.88;
+      tableTop.castShadow = true;
+      set.add(tableTop);
+
+      const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.5, 6), woodMat);
+      tableLeg.position.y = 0.62;
+      set.add(tableLeg);
+
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.9, 6), woodMat);
+      pole.position.y = 1.35;
+      set.add(pole);
+
+      const canopy = new THREE.Mesh(
+        new THREE.ConeGeometry(1.05, 0.45, 8),
+        new THREE.MeshStandardMaterial({ color: canopyColor, flatShading: true })
+      );
+      canopy.position.y = 2.25;
+      canopy.castShadow = true;
+      set.add(canopy);
+
+      [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].forEach(ang => {
+        const cx = Math.cos(ang) * 0.82;
+        const cz = Math.sin(ang) * 0.82;
+        const chair = new THREE.Group();
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.36), woodMat);
+        seat.position.y = 0.65;
+        chair.add(seat);
+
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.07), woodMat);
+        back.position.set(0, 0.85, 0.15);
+        chair.add(back);
+
+        chair.position.set(cx, 0, cz);
+        chair.rotation.y = -ang + Math.PI / 2;
+        set.add(chair);
+      });
+
+      set.position.set(x, 0, z);
+      scene.add(set);
+    }
+
+    function buildDiningAndChillDistrict() {
+      const winGlowMat = new THREE.MeshStandardMaterial({
+        color: '#FEF08A',
+        emissive: '#FACC15',
+        emissiveIntensity: 0.25
+      });
+
+      // 1. KAFE SANTAI
+      const kafe = new THREE.Group();
+      const kafeBody = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 1.9, 2.8),
+        new THREE.MeshStandardMaterial({ color: '#FFFBEB', roughness: 0.6 })
+      );
+      kafeBody.position.y = 1.35;
+      kafeBody.castShadow = true;
+      kafe.add(kafeBody);
+
+      const kafeRoof = new THREE.Mesh(
+        new THREE.BoxGeometry(2.85, 0.35, 3.05),
+        new THREE.MeshStandardMaterial({ color: '#10B981' })
+      );
+      kafeRoof.position.y = 2.45;
+      kafe.add(kafeRoof);
+
+      const awning = new THREE.Mesh(
+        new THREE.BoxGeometry(0.85, 0.15, 2.5),
+        new THREE.MeshStandardMaterial({ color: '#34D399' })
+      );
+      awning.position.set(-1.6, 1.85, 0);
+      awning.rotation.z = 0.28;
+      kafe.add(awning);
+
+      const kafeWin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.85, 1.7), winGlowMat);
+      kafeWin.position.set(-1.32, 1.25, 0);
+      kafe.add(kafeWin);
+      windowMeshes.push(kafeWin);
+
+      kafe.position.set(10.8, 0, -8.8);
+      scene.add(kafe);
+
+      createUmbrellaTableSet(8.3, -9.8, '#10B981');
+      createUmbrellaTableSet(8.3, -7.8, '#F59E0B');
+
+      // 2. KOPI KAW COFFEE SHOP
+      const kopi = new THREE.Group();
+      const kopiBody = new THREE.Mesh(
+        new THREE.BoxGeometry(2.5, 1.85, 2.5),
+        new THREE.MeshStandardMaterial({ color: '#78350F', roughness: 0.7 })
+      );
+      kopiBody.position.y = 1.32;
+      kopiBody.castShadow = true;
+      kopi.add(kopiBody);
+
+      const cup = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.65, 0.48, 0.85, 12),
+        new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.3 })
+      );
+      cup.position.y = 2.68;
+      kopi.add(cup);
+
+      const coffeeTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.58, 0.58, 0.06, 12),
+        new THREE.MeshStandardMaterial({ color: '#451A03' })
+      );
+      coffeeTop.position.y = 3.09;
+      kopi.add(coffeeTop);
+
+      const kopiWin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.8, 1.5), winGlowMat);
+      kopiWin.position.set(-1.28, 1.25, 0);
+      kopi.add(kopiWin);
+      windowMeshes.push(kopiWin);
+
+      kopi.position.set(11.3, 0, -2.5);
+      scene.add(kopi);
+      createUmbrellaTableSet(8.9, -2.5, '#D97706');
+
+      // 3. RESTORAN MEWAH PAVILION
+      const resto = new THREE.Group();
+      const restoBase = new THREE.Mesh(
+        new THREE.BoxGeometry(2.8, 2.5, 3.2),
+        new THREE.MeshStandardMaterial({ color: '#FEE2E2', roughness: 0.5 })
+      );
+      restoBase.position.y = 1.65;
+      restoBase.castShadow = true;
+      resto.add(restoBase);
+
+      const restoRoof = new THREE.Mesh(
+        new THREE.ConeGeometry(2.5, 1.2, 4),
+        new THREE.MeshStandardMaterial({ color: '#B91C1C', flatShading: true })
+      );
+      restoRoof.position.y = 3.5;
+      restoRoof.rotation.y = Math.PI / 4;
+      resto.add(restoRoof);
+
+      [-1.1, 1.1].forEach(pz => {
+        const pillar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.12, 2.4, 8),
+          new THREE.MeshStandardMaterial({ color: '#FACC15', metalness: 0.5 })
+        );
+        pillar.position.set(-1.45, 1.6, pz);
+        resto.add(pillar);
+      });
+
+      const restoWin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.4, 1.6), winGlowMat);
+      restoWin.position.set(-1.42, 1.55, 0);
+      resto.add(restoWin);
+      windowMeshes.push(restoWin);
+
+      resto.position.set(11.3, 0, 4.2);
+      scene.add(resto);
+      createUmbrellaTableSet(8.8, 4.2, '#EF4444');
+
+      // 4. BURGER EXPRESS FAST FOOD
+      const burgerShop = new THREE.Group();
+      const dinerBody = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 1.8, 2.8),
+        new THREE.MeshStandardMaterial({ color: '#EF4444', roughness: 0.5 })
+      );
+      dinerBody.position.y = 1.3;
+      dinerBody.castShadow = true;
+      burgerShop.add(dinerBody);
+
+      const dinerTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(2.75, 0.28, 2.95),
+        new THREE.MeshStandardMaterial({ color: '#FACC15' })
+      );
+      dinerTrim.position.y = 2.25;
+      burgerShop.add(dinerTrim);
+
+      const bunBot = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.7, 0.25, 12), new THREE.MeshStandardMaterial({ color: '#F59E0B' }));
+      bunBot.position.y = 2.52;
+      burgerShop.add(bunBot);
+
+      const patty = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.2, 12), new THREE.MeshStandardMaterial({ color: '#78350F' }));
+      patty.position.y = 2.74;
+      burgerShop.add(patty);
+
+      const lettuce = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.1, 12), new THREE.MeshStandardMaterial({ color: '#22C55E' }));
+      lettuce.position.y = 2.89;
+      burgerShop.add(lettuce);
+
+      const bunTop = new THREE.Mesh(
+        new THREE.SphereGeometry(0.75, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.MeshStandardMaterial({ color: '#F59E0B' })
+      );
+      bunTop.position.y = 2.94;
+      burgerShop.add(bunTop);
+
+      const dinerWin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.85, 1.8), winGlowMat);
+      dinerWin.position.set(-1.32, 1.2, 0);
+      burgerShop.add(dinerWin);
+      windowMeshes.push(dinerWin);
+
+      burgerShop.position.set(10.6, 0, 10.2);
+      scene.add(burgerShop);
+      createUmbrellaTableSet(8.3, 10.2, '#FACC15');
+    }
+
+    // -------------------------------------------------------------------------
+    // E. ANIMAL CROSSING TREES (ROUND + PINE + COCONUT PALMS), FLOWERS & LAMPS
+    // -------------------------------------------------------------------------
+    function buildVegetationAndStreetLamps() {
+      const trunkMat = new THREE.MeshStandardMaterial({ color: '#78350F', roughness: 0.9 });
+      const roundFoliageColors = ['#4ADE80', '#22C55E', '#A3E635', '#FACC15'];
+      const pineColor = '#15803D';
+
+      const treeSpots = [
+        { x: -15.2, z: -8.5, type: 'pine' },
+        { x: -15.5, z: 2.5, type: 'round' },
+        { x: -14.2, z: 10.2, type: 'pine' },
+        { x: -9.8, z: -13.2, type: 'round' },
+        { x: -1.5, z: -14.5, type: 'pine' },
+        { x: 1.8, z: -11.5, type: 'round' },
+        { x: -9.8, z: 2.2, type: 'round' },
+        { x: -1.8, z: 13.5, type: 'pine' },
+        { x: 1.5, z: 13.2, type: 'round' },
+        { x: 14.2, z: -11.2, type: 'pine' },
+        { x: 14.8, z: -5.8, type: 'round' },
+        { x: 14.8, z: 1.8, type: 'pine' },
+        { x: 14.5, z: 9.2, type: 'round' }
+      ];
+
+      treeSpots.forEach((spot, idx) => {
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.3, 7), trunkMat);
+        trunk.position.y = 0.95;
+        trunk.castShadow = true;
+        tree.add(trunk);
+
+        if (spot.type === 'pine') {
+          [0, 1, 2].forEach(tier => {
+            const cone = new THREE.Mesh(
+              new THREE.ConeGeometry(1.25 - tier * 0.28, 1.35, 7),
+              new THREE.MeshStandardMaterial({ color: pineColor, flatShading: true })
+            );
+            cone.position.y = 2.0 + tier * 0.85;
+            cone.castShadow = true;
+            tree.add(cone);
+          });
+        } else {
+          const col = roundFoliageColors[idx % roundFoliageColors.length];
+          const crown = new THREE.Mesh(
+            new THREE.DodecahedronGeometry(1.25, 1),
+            new THREE.MeshStandardMaterial({ color: col, flatShading: true, roughness: 0.7 })
+          );
+          crown.position.y = 2.4;
+          crown.castShadow = true;
+          tree.add(crown);
+
+          if (idx % 2 === 0) {
+            const fruitMat = new THREE.MeshStandardMaterial({ color: '#EF4444' });
+            [[-0.6, 2.2, 0.95], [0.65, 2.5, 0.85], [0, 1.9, 1.1]].forEach(fp => {
+              const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), fruitMat);
+              fruit.position.set(fp[0], fp[1], fp[2]);
+              tree.add(fruit);
+            });
+          }
+        }
+
+        tree.position.set(spot.x, 0, spot.z);
+        scene.add(tree);
+      });
+
+      const palmSpots = [
+        { x: 17.6, z: -7.5 },
+        { x: 18.0, z: 5.8 },
+        { x: 15.8, z: 12.2 },
+        { x: -17.5, z: -4.2 },
+        { x: -16.8, z: 7.5 }
+      ];
+      const palmTrunkMat = new THREE.MeshStandardMaterial({ color: '#B45309', roughness: 0.85 });
+      const palmLeafMat = new THREE.MeshStandardMaterial({ color: '#22C55E', flatShading: true });
+      const coconutMat = new THREE.MeshStandardMaterial({ color: '#65A30D' });
+
+      palmSpots.forEach(ps => {
+        const palm = new THREE.Group();
+        const pTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 3.2, 7), palmTrunkMat);
+        pTrunk.position.y = 1.8;
+        pTrunk.rotation.z = ps.x > 0 ? -0.15 : 0.15;
+        pTrunk.castShadow = true;
+        palm.add(pTrunk);
+
+        const topX = ps.x > 0 ? 0.24 : -0.24;
+        for (let f = 0; f < 5; f++) {
+          const ang = (f / 5) * Math.PI * 2;
+          const frond = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.9, 5), palmLeafMat);
+          frond.position.set(topX + Math.cos(ang) * 0.75, 3.35, Math.sin(ang) * 0.75);
+          frond.rotation.z = -Math.cos(ang) * 1.15;
+          frond.rotation.x = Math.sin(ang) * 1.15;
+          frond.castShadow = true;
+          palm.add(frond);
+        }
+        [-0.2, 0.2].forEach(cx => {
+          const coco = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), coconutMat);
+          coco.position.set(topX + cx, 3.15, 0.18);
+          palm.add(coco);
+        });
+
+        palm.position.set(ps.x, 0, ps.z);
+        scene.add(palm);
+      });
+
+      const flowerColors = ['#F43F5E', '#FACC15', '#FFFFFF', '#38BDF8', '#C084FC'];
+      for (let i = 0; i < 48; i++) {
+        const ang = (i / 48) * Math.PI * 2;
+        const rad = 5.5 + (i % 5) * 2.1;
+        const fx = Math.cos(ang) * rad;
+        const fz = Math.sin(ang) * rad;
+        if (Math.abs(fx - 4.6) < 1.8) continue;
+        const fl = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.2, 0),
+          new THREE.MeshStandardMaterial({ color: flowerColors[i % flowerColors.length] })
+        );
+        fl.position.set(fx, 0.56, fz);
+        scene.add(fl);
+      }
+
+      const lampCoords = [
+        { x: -3.5, z: -5.5 }, { x: 2.6, z: -7.5 }, { x: 6.6, z: -7.5 },
+        { x: -3.5, z: 4.5 },  { x: 2.6, z: 7.5 },  { x: 6.6, z: 7.5 },
+        { x: -9.5, z: -2.0 }, { x: -8.5, z: 4.5 }, { x: 8.8, z: -5.5 }, { x: 8.8, z: 2.2 }
+      ];
+
+      lampCoords.forEach(lp => {
+        const lampGroup = new THREE.Group();
+        const post = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.12, 2.4, 6),
+          new THREE.MeshStandardMaterial({ color: '#1E293B' })
+        );
+        post.position.y = 1.55;
+        lampGroup.add(post);
+
+        const bulbMat = new THREE.MeshStandardMaterial({
+          color: '#FEF08A',
+          emissive: '#FACC15',
+          emissiveIntensity: 0.2
+        });
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 8), bulbMat);
+        bulb.position.y = 2.85;
+        lampGroup.add(bulb);
+
+        const cap = new THREE.Mesh(
+          new THREE.ConeGeometry(0.38, 0.25, 6),
+          new THREE.MeshStandardMaterial({ color: '#0F172A' })
+        );
+        cap.position.y = 3.12;
+        lampGroup.add(cap);
+
+        const pointLight = new THREE.PointLight('#FDE047', 0, 8.5);
+        pointLight.position.set(0, 2.7, 0);
+        lampGroup.add(pointLight);
+
+        lampGroup.position.set(lp.x, 0, lp.z);
+        scene.add(lampGroup);
+        streetLamps.push({ bulbMat, pointLight });
+      });
+    }
+
+    function buildStarfieldAndFireflies() {
+      const starGeo = new THREE.BufferGeometry();
+      const starVerts = [];
+      for (let i = 0; i < 240; i++) {
+        starVerts.push((Math.random() - 0.5) * 140, 18 + Math.random() * 45, (Math.random() - 0.5) * 140);
+      }
+      starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
+      starsMesh = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: '#FFFFFF', size: 0.45, transparent: true, opacity: 0 }));
+      scene.add(starsMesh);
+
+      const ffGeo = new THREE.BufferGeometry();
+      const ffVerts = [];
+      for (let i = 0; i < 45; i++) {
+        ffVerts.push((Math.random() - 0.5) * 28, 0.8 + Math.random() * 2.5, (Math.random() - 0.5) * 28);
+      }
+      ffGeo.setAttribute('position', new THREE.Float32BufferAttribute(ffVerts, 3));
+      fireflies = new THREE.Points(ffGeo, new THREE.PointsMaterial({ color: '#A3E635', size: 0.35, transparent: true, opacity: 0 }));
+      scene.add(fireflies);
+    }
+
+    // -------------------------------------------------------------------------
+    // F. CHIBI 3D CHARACTERS (ACNH VILLAGER STYLE WITH EARS, BLUSH & EYES)
+    // -------------------------------------------------------------------------
+    function createWorker3DMesh(cw) {
+      if (workerMeshes[cw.id]) return;
+
+      const group = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: cw.shirtColor, roughness: 0.55 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: '#FDE68A', roughness: 0.5 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: cw.hairColor || '#1E293B', roughness: 0.7 });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.74, 12), bodyMat);
+      torso.position.y = 0.85;
+      torso.castShadow = true;
+      group.add(torso);
+
+      [-0.42, 0.42].forEach(ax => {
+        const arm = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), skinMat);
+        arm.position.set(ax, 0.85, 0.08);
+        group.add(arm);
+      });
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 14), skinMat);
+      head.position.y = 1.54;
+      head.castShadow = true;
+      group.add(head);
+
+      const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.47, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        hairMat
+      );
+      hair.position.y = 1.58;
+      hair.rotation.x = -0.2;
+      group.add(hair);
+
+      const earRoles = ['kindy_klub', 'maths_klub', 'bahasa_klub', 'story_teller', 'photo_idea'];
+      if (earRoles.includes(cw.id)) {
+        const isBunny = cw.id === 'kindy_klub' || cw.id === 'photo_idea';
+        [-0.22, 0.22].forEach(ex => {
+          const earGeo = isBunny
+            ? new THREE.CylinderGeometry(0.08, 0.1, 0.42, 8)
+            : new THREE.SphereGeometry(0.13, 8, 8);
+          const ear = new THREE.Mesh(earGeo, bodyMat);
+          ear.position.set(ex, isBunny ? 2.08 : 1.94, 0);
+          group.add(ear);
+        });
+      }
+
+      const eyeMat = new THREE.MeshBasicMaterial({ color: '#0F172A' });
+      const glintMat = new THREE.MeshBasicMaterial({ color: '#FFFFFF' });
+      const blushMat = new THREE.MeshBasicMaterial({ color: '#FB7185' });
+      [-0.15, 0.15].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.068, 8, 8), eyeMat);
+        eye.position.set(ex, 1.55, 0.41);
+        group.add(eye);
+
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.024, 6, 6), glintMat);
+        glint.position.set(ex + 0.02, 1.57, 0.46);
+        group.add(glint);
+
+        const blush = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), blushMat);
+        blush.scale.set(1.3, 0.7, 0.5);
+        blush.position.set(ex * 1.45, 1.44, 0.4);
+        group.add(blush);
+      });
+
+      const footMat = new THREE.MeshStandardMaterial({ color: '#1E293B' });
+      const footL = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), footMat);
+      footL.position.set(-0.16, 0.45, 0.05);
+      group.add(footL);
+
+      const footR = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), footMat);
+      footR.position.set(0.16, 0.45, 0.05);
+      group.add(footR);
+
+      const gem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.22, 0),
+        new THREE.MeshBasicMaterial({ color: '#22C55E' })
+      );
+      gem.position.y = 2.38;
+      gem.visible = false;
+      group.add(gem);
+
+      group.position.set(cw.homePos.x, 0.1, cw.homePos.z);
+      scene.add(group);
+
+      const labelEl = document.createElement('div');
+      labelEl.className = 'char-label';
+      labelEl.onclick = () => focusAndOpenWorker(cw.id);
+      labelEl.innerHTML = `
+        <div class="label-pill rounded-full px-2.5 py-0.5 flex items-center gap-1 whitespace-nowrap">
+          <span class="w-3.5 h-3.5 inline-flex items-center justify-center">${getIcon(cw.icon)}</span>
+          <span class="font-game font-bold text-[11px]">${cw.shortName}</span>
+        </div>
+      `;
+      document.getElementById('labels-layer').appendChild(labelEl);
+
+      workerMeshes[cw.id] = {
+        group,
+        footL,
+        footR,
+        gem,
+        labelEl,
+        pos: new THREE.Vector3(cw.homePos.x, 0.1, cw.homePos.z),
+        target: new THREE.Vector3(cw.homePos.x, 0.1, cw.homePos.z),
+        walkPhase: Math.random() * 6,
+        nextWanderTime: performance.now() + 1500 + Math.random() * 3500
+      };
+    }
+
+    function createSupervisorCat() {
+      const cat = new THREE.Group();
+      const furMat = new THREE.MeshStandardMaterial({ color: '#FB923C', roughness: 0.6 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 0.65), furMat);
+      body.position.y = 0.35;
+      body.castShadow = true;
+      cat.add(body);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), furMat);
+      head.position.set(0, 0.56, 0.32);
+      cat.add(head);
+
+      [-0.13, 0.13].forEach(ex => {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.18, 4), furMat);
+        ear.position.set(ex, 0.78, 0.32);
+        cat.add(ear);
+      });
+
+      const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.45, 6), furMat);
+      tail.position.set(0, 0.55, -0.35);
+      tail.rotation.x = -0.5;
+      cat.add(tail);
+
+      cat.position.copy(catObj.pos);
+      scene.add(cat);
+      catObj.mesh = cat;
+
+      const labelEl = document.createElement('div');
+      labelEl.className = 'char-label';
+      labelEl.innerHTML = `<div class="label-pill rounded-full px-2 py-0.5 flex items-center gap-1"><span class="w-3.5 h-3.5">${getIcon('cat')}</span><span class="font-game font-bold text-[10px]">Penyelia Meow</span></div>`;
+      document.getElementById('labels-layer').appendChild(labelEl);
+      catObj.labelEl = labelEl;
+    }
+
+    // -------------------------------------------------------------------------
+    // G. ANTI-CLIP COLLISION + BRIDGE-ONLY RIVER CROSSING PATHFINDING
+    // -------------------------------------------------------------------------
+    function pickNewDestination(cw, wm, now) {
+      if (cw.status === 'chill') {
+        const spot = CHILL_SPOTS[Math.floor(Math.random() * CHILL_SPOTS.length)];
+        wm.target.set(spot.x + (Math.random() - 0.5) * 0.9, 0.1, spot.z + (Math.random() - 0.5) * 0.9);
+      } else {
+        wm.target.set(
+          cw.homePos.x + (Math.random() - 0.5) * 2.2,
+          0.1,
+          cw.homePos.z + (Math.random() - 0.5) * 2.2
+        );
+      }
+      wm.nextWanderTime = now + 4500 + Math.random() * 5000;
+    }
+
+    function updateCharactersMovement(now, dt) {
+      const riverX = 4.6;
+      const bridgeZs = [-7.5, 7.5];
+
+      coworkers.forEach(cw => {
+        const wm = workerMeshes[cw.id];
+        if (!wm) return;
+
+        const hasActiveJob = jarvisTasks.some(t => t.workerId === cw.id && t.status === 'working');
+        wm.gem.visible = hasActiveJob;
+        if (hasActiveJob) wm.gem.rotation.y += dt * 3.5;
+
+        if (now > wm.nextWanderTime) {
+          pickNewDestination(cw, wm, now);
+        }
+
+        let waypointX = wm.target.x;
+        let waypointZ = wm.target.z;
+
+        const onWest = wm.pos.x < riverX - 1.3;
+        const onEast = wm.pos.x > riverX + 1.3;
+        const targetWest = wm.target.x < riverX - 1.3;
+        const targetEast = wm.target.x > riverX + 1.3;
+
+        if ((onWest && targetEast) || (onEast && targetWest)) {
+          const nearestBridgeZ = Math.abs(wm.pos.z - bridgeZs[0]) < Math.abs(wm.pos.z - bridgeZs[1]) ? bridgeZs[0] : bridgeZs[1];
+          const approachX = onWest ? riverX - 1.8 : riverX + 1.8;
+
+          if (Math.abs(wm.pos.z - nearestBridgeZ) > 0.65) {
+            waypointX = approachX;
+            waypointZ = nearestBridgeZ;
+          } else {
+            waypointX = onWest ? riverX + 2.0 : riverX - 2.0;
+            waypointZ = nearestBridgeZ;
+          }
+        }
+
+        const dx = waypointX - wm.pos.x;
+        const dz = waypointZ - wm.pos.z;
+        const dist = Math.hypot(dx, dz);
+
+        if (dist > 0.18) {
+          const speed = 2.35;
+          let vx = (dx / dist) * speed;
+          let vz = (dz / dist) * speed;
+
+          for (const obs of OBSTACLES) {
+            const ox = wm.pos.x - obs.x;
+            const oz = wm.pos.z - obs.z;
+            const oDist = Math.hypot(ox, oz);
+            if (oDist < obs.r && oDist > 0.001) {
+              const push = ((obs.r - oDist) / obs.r) * 4.5;
+              vx += (ox / oDist) * push;
+              vz += (oz / oDist) * push;
+            }
+          }
+
+          const nextX = wm.pos.x + vx * dt;
+          const nextZ = wm.pos.z + vz * dt;
+          const onBridgeDeck = Math.abs(nextZ - (-7.5)) < 1.15 || Math.abs(nextZ - 7.5) < 1.15;
+          if (!onBridgeDeck && Math.abs(nextX - riverX) < 1.45) {
+            vx = wm.pos.x < riverX ? -1.5 : 1.5;
+          }
+
+          wm.pos.x += vx * dt;
+          wm.pos.z += vz * dt;
+
+          const radial = Math.hypot(wm.pos.x, wm.pos.z);
+          if (radial > 15.8) {
+            wm.pos.x *= 15.8 / radial;
+            wm.pos.z *= 15.8 / radial;
+          }
+
+          wm.group.rotation.y = Math.atan2(vx, vz);
+          wm.walkPhase += dt * 11;
+          wm.footL.position.y = 0.25 + Math.max(0, Math.sin(wm.walkPhase)) * 0.14;
+          wm.footR.position.y = 0.25 + Math.max(0, Math.sin(wm.walkPhase + Math.PI)) * 0.14;
+        } else {
+          wm.footL.position.y = 0.25;
+          wm.footR.position.y = 0.25;
+        }
+
+        wm.group.position.copy(wm.pos);
+      });
+
+      if (catObj.mesh) {
+        const cdx = catObj.target.x - catObj.pos.x;
+        const cdz = catObj.target.z - catObj.pos.z;
+        const cDist = Math.hypot(cdx, cdz);
+        if (cDist > 0.2) {
+          catObj.pos.x += (cdx / cDist) * 1.8 * dt;
+          catObj.pos.z += (cdz / cDist) * 1.8 * dt;
+          catObj.mesh.rotation.y = Math.atan2(cdx, cdz);
+        } else {
+          catObj.target.set(-2 - Math.random() * 10, 0.1, (Math.random() - 0.5) * 16);
+        }
+        catObj.mesh.position.copy(catObj.pos);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // H. REAL-TIME DEVICE CLOCK DAY / SUNSET / NIGHT LIGHTING
+    // -------------------------------------------------------------------------
+    function updateRealTimeLighting() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('live-clock').textContent = `${hh}:${mm}`;
+
+      let activePeriod = timeMode;
+      if (timeMode === 'auto') {
+        const mins = now.getHours() * 60 + now.getMinutes();
+        if (mins >= 405 && mins < 1110) activePeriod = 'day';
+        else if (mins >= 1110 && mins <= 1170) activePeriod = 'sunset';
+        else activePeriod = 'night';
+      }
+
+      const periodBadge = document.getElementById('time-period-badge');
+      const hudIcon = document.getElementById('hud-time-icon');
+      const btnIcon = document.getElementById('time-btn-icon');
+      const btnLabel = document.getElementById('time-btn-label');
+
+      const modeLabels = {
+        auto: 'Auto (Real-Time)',
+        day: 'Siang Cerah',
+        sunset: 'Senja Emas',
+        night: 'Malam Lampu'
+      };
+      btnLabel.textContent = modeLabels[timeMode];
+
+      if (activePeriod === 'day') {
+        scene.background = new THREE.Color('#38BDF8');
+        hemiLight.intensity = 0.68;
+        ambientLight.intensity = 0.22;
+        sunLight.color.set('#FFFBEB');
+        sunLight.intensity = 0.88;
+        streetLamps.forEach(l => { l.pointLight.intensity = 0; l.bulbMat.emissiveIntensity = 0.15; });
+        windowMeshes.forEach(w => { w.material.emissiveIntensity = 0.15; });
+        if (starsMesh) starsMesh.material.opacity = 0;
+        if (fireflies) fireflies.material.opacity = 0;
+        hudIcon.innerHTML = getIcon('sun');
+        btnIcon.innerHTML = getIcon('sun');
+        periodBadge.textContent = timeMode === 'auto' ? 'Siang (Live)' : 'Siang';
+        periodBadge.className = 'font-extrabold text-xs sm:text-sm text-sky-600';
+      } else if (activePeriod === 'sunset') {
+        scene.background = new THREE.Color('#FB923C');
+        hemiLight.intensity = 0.55;
+        ambientLight.intensity = 0.2;
+        sunLight.color.set('#FDBA74');
+        sunLight.intensity = 0.78;
+        streetLamps.forEach(l => { l.pointLight.intensity = 0.9; l.bulbMat.emissiveIntensity = 0.8; });
+        windowMeshes.forEach(w => { w.material.emissiveIntensity = 0.7; });
+        if (starsMesh) starsMesh.material.opacity = 0.35;
+        if (fireflies) fireflies.material.opacity = 0.5;
+        hudIcon.innerHTML = getIcon('sunset');
+        btnIcon.innerHTML = getIcon('sunset');
+        periodBadge.textContent = timeMode === 'auto' ? 'Senja (Live)' : 'Senja';
+        periodBadge.className = 'font-extrabold text-xs sm:text-sm text-orange-600';
+      } else {
+        scene.background = new THREE.Color('#0B1120');
+        hemiLight.intensity = 0.26;
+        ambientLight.intensity = 0.14;
+        sunLight.color.set('#60A5FA');
+        sunLight.intensity = 0.3;
+        streetLamps.forEach(l => { l.pointLight.intensity = 1.65; l.bulbMat.emissiveIntensity = 1.4; });
+        windowMeshes.forEach(w => { w.material.emissiveIntensity = 1.25; });
+        if (starsMesh) starsMesh.material.opacity = 0.95;
+        if (fireflies) fireflies.material.opacity = 0.95;
+        hudIcon.innerHTML = getIcon('moon');
+        btnIcon.innerHTML = getIcon('moon');
+        periodBadge.textContent = timeMode === 'auto' ? 'Malam (Live)' : 'Malam';
+        periodBadge.className = 'font-extrabold text-xs sm:text-sm text-indigo-700';
+      }
+    }
+
+    function cycleTimeMode() {
+      const order = ['auto', 'day', 'sunset', 'night'];
+      timeMode = order[(order.indexOf(timeMode) + 1) % order.length];
+      updateRealTimeLighting();
+    }
+
+    // -------------------------------------------------------------------------
+    // I. CAMERA ORBIT, ZOOM, FOCUS & 2D LABEL PROJECTION
+    // -------------------------------------------------------------------------
+    function focusAndOpenWorker(workerId) {
+      const wm = workerMeshes[workerId];
+      if (wm) {
+        desiredCamTarget.set(wm.pos.x, 1.4, wm.pos.z);
+        camDist = 23;
+      }
+      openChatModal(workerId);
+    }
+
+    function resetCameraView() {
+      desiredCamTarget.set(0, 1.2, 0);
+      camAngle = 0.55;
+      camPitch = 0.62;
+      camDist = 48;
+    }
+
+    function adjustCameraZoom(delta) {
+      camDist = Math.max(12, Math.min(115, camDist + delta));
+    }
+
+    function setupInteractionEvents() {
+      const dom = renderer.domElement;
+      dom.style.touchAction = 'none';
+      let initialPinchDist = 0;
+
+      dom.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          isDragging = false;
+          initialPinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+
+      dom.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 && initialPinchDist > 0) {
+          const currentDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const delta = initialPinchDist - currentDist;
+          camDist = Math.max(12, Math.min(115, camDist + delta * 0.18));
+          initialPinchDist = currentDist;
+        }
+      }, { passive: true });
+
+      dom.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch' && !e.isPrimary) return;
+        isDragging = true;
+        dragDistance = 0;
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('pointermove', e => {
+        if (!isDragging || initialPinchDist > 0) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        dragDistance += Math.hypot(dx, dy);
+        camAngle -= dx * 0.0075;
+        camPitch = Math.max(0.22, Math.min(1.32, camPitch + dy * 0.0065));
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('pointerup', e => {
+        initialPinchDist = 0;
+        if (isDragging && dragDistance < 8) {
+          mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+          mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+          raycaster.setFromCamera(mouse, camera);
+          for (const cw of coworkers) {
+            const wm = workerMeshes[cw.id];
+            if (wm && raycaster.intersectObject(wm.group, true).length > 0) {
+              focusAndOpenWorker(cw.id);
+              break;
+            }
+          }
+        }
+        isDragging = false;
+      });
+
+      window.addEventListener('wheel', e => {
+        if (e.target === dom) {
+          e.preventDefault();
+          camDist = Math.max(12, Math.min(115, camDist + e.deltaY * 0.05));
+        }
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function project3DToScreen(vec3) {
+      const v = vec3.clone().project(camera);
+      return {
+        x: (v.x * 0.5 + 0.5) * window.innerWidth,
+        y: (-v.y * 0.5 + 0.5) * window.innerHeight,
+        visible: v.z < 1
+      };
+    }
+
+    function updateProjectedLabels() {
+      coworkers.forEach(cw => {
+        const wm = workerMeshes[cw.id];
+        if (!wm) return;
+        const p = project3DToScreen(new THREE.Vector3(wm.pos.x, wm.pos.y + 2.15, wm.pos.z));
+        if (p.visible) {
+          wm.labelEl.style.display = 'block';
+          wm.labelEl.style.left = `${p.x}px`;
+          wm.labelEl.style.top = `${p.y}px`;
+        } else {
+          wm.labelEl.style.display = 'none';
+        }
+      });
+
+      if (catObj.mesh && catObj.labelEl) {
+        const cp = project3DToScreen(new THREE.Vector3(catObj.pos.x, catObj.pos.y + 1.15, catObj.pos.z));
+        catObj.labelEl.style.left = `${cp.x}px`;
+        catObj.labelEl.style.top = `${cp.y}px`;
+      }
+    }
+
+    let lastFrameTime = performance.now();
+    function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      camTarget.lerp(desiredCamTarget, 0.08);
+      camera.position.x = camTarget.x + Math.sin(camAngle) * Math.cos(camPitch) * camDist;
+      camera.position.y = camTarget.y + Math.sin(camPitch) * camDist;
+      camera.position.z = camTarget.z + Math.cos(camAngle) * Math.cos(camPitch) * camDist;
+      camera.lookAt(camTarget);
+
+      miniIslets.forEach(item => {
+        item.mesh.position.y = item.baseY + Math.sin(now * 0.0018 + item.phase) * 0.25;
+      });
+
+      fluffyClouds.forEach((c, i) => {
+        c.mesh.position.x = c.baseX + Math.sin(now * 0.00025 + i) * 2.5;
+      });
+
+      if (radarDish) radarDish.rotation.y += dt * 1.4;
+
+      if (fireflies && fireflies.material.opacity > 0) {
+        fireflies.rotation.y += dt * 0.15;
+      }
+
+      updateCharactersMovement(now, dt);
+      updateProjectedLabels();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      hydrateStaticIcons();
+      loadState();
+      init3DWorld();
+      animate();
+    };
+  </script>
+</body>
+</html>
