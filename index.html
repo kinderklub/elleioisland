@@ -273,6 +273,10 @@
 
       <!-- TAB A: Chat View -->
       <div id="chat-tab-content" class="flex-1 flex flex-col min-h-0">
+        <div class="bg-slate-200 border-b-2 border-slate-300 px-3.5 py-1 flex items-center justify-between">
+          <span class="text-[10px] font-black text-slate-600 uppercase tracking-wider">Memori Perbualan Aktif</span>
+          <button type="button" onclick="clearCurrentWorkerChat()" class="text-[11px] font-extrabold text-rose-600 hover:underline">Clear Chat</button>
+        </div>
         <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 game-scroll bg-slate-50 min-h-[210px] relative"></div>
 
         <!-- Quick Prompts with Scroll Arrows -->
@@ -1075,33 +1079,33 @@
     }
 
     // =========================================================================
-    // 4. GEMINI API ENGINE (WITH EXPONENTIAL BACKOFF & MODEL SELECTOR)
-    // =========================================================================
-    function getActiveModelId() {
-      let savedModel = localStorage.getItem('elleio_gemini_model') || 'gemini-3-flash-preview';
-      if (savedModel.includes('HTMLSelectElement') || savedModel.startsWith('[')) {
-        savedModel = 'gemini-3-flash-preview';
-        localStorage.setItem('elleio_gemini_model', savedModel);
-      }
-      if (savedModel === '__custom__') {
-        return (localStorage.getItem('elleio_gemini_custom_id') || 'gemini-3-flash-preview').trim();
-      }
-      return savedModel;
-    }
-
-    async function callGeminiAI(systemPrompt, userPrompt, jsonSchema = null) {
+    async function callGeminiAI(systemPrompt, userPrompt, jsonSchema = null, historyArray = null) {
       const userCustomKey = localStorage.getItem('elleio_gemini_key') || '';
       const apiKey = userCustomKey.trim();
       const modelId = getActiveModelId();
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${apiKey}`;
 
-      const styleEnforcement = "\n\nPERATURAN GAYA BAHASA & FORMAT WAJIB:\n1. Sentiasa guna kata ganti nama 'I' (untuk diri anda) dan 'u' (untuk Founder/user) dalam gaya sembang santai KL Manglish rojak yang mesra, bijak dan natural.\n2. JANGAN guna tanda asterisk tunggal (*) untuk emphasis perkataan Inggeris (contoh: tulis 'u' bukan '*u*', tulis 'fresh' bukan '*fresh*'). Guna **tajuk** hanya untuk tajuk utama sahaja.\n3. Pastikan jawapan lengkap, bernas dan habis sepenuhnya.";
+      const styleEnforcement = "\n\nPERATURAN GAYA BAHASA & FORMAT WAJIB:\n1. Sentiasa guna kata ganti nama 'I' (untuk diri anda) dan 'u' (untuk Founder/user) dalam gaya sembang santai KL Manglish rojak yang mesra, bijak dan natural.\n2. JANGAN guna tanda asterisk tunggal (*) untuk emphasis perkataan Inggeris (contoh: tulis 'u' bukan '*u*', tulis 'fresh' bukan '*fresh*'). Guna **tajuk** hanya untuk tajuk utama sahaja.\n3. BACA & PATUHI 100% konteks perbualan sebelumnya. Jangan ulang cadangan yang Founder dah tolak atau ubah skop yang Founder dah tetapkan.";
+
+      let contentsPayload = [{ role: 'user', parts: [{ text: userPrompt }] }];
+      if (Array.isArray(historyArray) && historyArray.length > 0) {
+        const cleanTurns = historyArray
+          .filter(m => m && m.text && !m.text.startsWith('Jap u, I tengah'))
+          .slice(-16)
+          .map(m => ({
+            role: m.sender === 'user' ? 'user' : 'model',
+            parts: [{ text: m.text }]
+          }));
+        if (cleanTurns.length > 0) {
+          contentsPayload = cleanTurns;
+        }
+      }
 
       const payload = {
-        contents: [{ parts: [{ text: userPrompt }] }],
+        contents: contentsPayload,
         systemInstruction: { parts: [{ text: systemPrompt + styleEnforcement }] },
         generationConfig: {
-          temperature: 0.78,
+          temperature: 0.72,
           maxOutputTokens: 2500
         }
       };
@@ -1265,14 +1269,26 @@
       input.value = '';
 
       chatHistories[cw.id].push({ sender: 'user', text });
+      const historySnapshot = [...chatHistories[cw.id]];
       chatHistories[cw.id].push({ sender: 'ai', text: 'Jap u, I tengah perah idea jap...' });
       renderChatMessages('bottom');
 
-      const reply = await callGeminiAI(cw.systemPrompt, text);
+      const reply = await callGeminiAI(cw.systemPrompt, text, null, historySnapshot);
       chatHistories[cw.id].pop();
       chatHistories[cw.id].push({ sender: 'ai', text: reply });
       saveState();
       if (selectedWorkerId === cw.id) renderChatMessages('top-of-latest');
+    }
+
+    function clearCurrentWorkerChat() {
+      const cw = coworkers.find(c => c.id === selectedWorkerId);
+      if (!cw) return;
+      chatHistories[cw.id] = [{
+        sender: 'ai',
+        text: `Okey u, chat lama dah clear! Apa benda baru yang u nak I buat sekarang?`
+      }];
+      saveState();
+      renderChatMessages('top-of-latest');
     }
 
     async function consultKlubLeadsForSales() {
