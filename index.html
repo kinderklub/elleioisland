@@ -514,7 +514,7 @@
   <!-- Firebase Modular SDK (v11.6.1) -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_ELLEIO_FIREBASE_CONFIG = {
@@ -555,8 +555,6 @@
           const customRaw = localStorage.getItem('elleio_firebase_config') || '';
           if (customRaw.trim()) {
             configObj = JSON.parse(customRaw.trim());
-          } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-            configObj = JSON.parse(__firebase_config);
           }
 
           const fbApp = getApps().length ? getApps()[0] : initializeApp(configObj);
@@ -564,13 +562,8 @@
           this.db = getFirestore(fbApp);
 
           try {
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && !customRaw.trim() && configObj !== DEFAULT_ELLEIO_FIREBASE_CONFIG) {
-              const cred = await signInWithCustomToken(auth, __initial_auth_token);
-              this.user = cred.user;
-            } else {
-              const cred = await signInAnonymously(auth);
-              this.user = cred.user;
-            }
+            const cred = await signInAnonymously(auth);
+            this.user = cred.user;
           } catch (_) {
             // Teruskan sambungan Firestore terus walaupun Auth iframe disekat
           }
@@ -644,36 +637,36 @@
 
   <script>
     // =========================================================================
-    // 1. CRISP VECTOR SVG ICON LIBRARY (ZERO EMOJIS!)
+    // 1. BOLD CARTOON VECTOR ICON LIBRARY (ZERO EMOJI RENDERING)
     // =========================================================================
     const ICONS = {
-      sun: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="5.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>`,
-      sunset: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 16h16M7 20h10" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/><path d="M6 16a6 6 0 0 1 12 0" fill="#FB923C" stroke="#0F172A" stroke-width="2"/></svg>`,
-      moon: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#38BDF8" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
-      brain: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M9.5 4A3.5 3.5 0 0 0 6 7.5c0 .4.1.8.2 1.2A3.5 3.5 0 0 0 4 12a3.5 3.5 0 0 0 2.5 3.3A3.5 3.5 0 0 0 10 19h2V4H9.5zm5 0A3.5 3.5 0 0 1 18 7.5c0 .4-.1.8-.2 1.2A3.5 3.5 0 0 1 20 12a3.5 3.5 0 0 1-2.5 3.3A3.5 3.5 0 0 1 14 19h-2V4h2.5z" fill="#F472B6" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
-      inbox: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 6h16l1.5 8v5a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19v-5L4 6z" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><path d="M2.5 14h5.5l1.5 2.5h5L16 14h5.5" fill="none" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
-      hire: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="9.5" cy="8" r="3.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/><path d="M3.5 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/><path d="M18.5 8v6M15.5 11h6" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/></svg>`,
-      gear: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="3.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round"/></svg>`,
-      clipboard: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/><rect x="8.5" y="2" width="7" height="4" rx="1.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/><path d="M8.5 11h7M8.5 15h5" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>`,
-      bolt: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M13 2L4.5 13.5H11L9.5 22 19.5 10.5H13L13 2z" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
-      burger: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 11a8 6 0 0 1 16 0H4z" fill="#F59E0B" stroke="#0F172A" stroke-width="2"/><rect x="3" y="13.5" width="18" height="3" rx="1.5" fill="#78350F" stroke="#0F172A" stroke-width="1.8"/><path d="M4 16.5h16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2z" fill="#FBBF24" stroke="#0F172A" stroke-width="2"/></svg>`,
-      compass: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="9" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/><polygon points="15.5,8.5 13.2,13.2 8.5,15.5 10.8,10.8" fill="#EF4444" stroke="#0F172A" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+      sun: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="5" fill="#FACC15" stroke="#0F172A" stroke-width="2.2"/><g stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="17.3" y2="6.7"/><line x1="6.7" y1="17.3" x2="4.9" y2="19.1"/></g></svg>`,
+      sunset: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 16h16" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/><path d="M7 16a5 5 0 0 1 10 0" fill="#FB923C" stroke="#0F172A" stroke-width="2.2"/><line x1="12" y1="5" x2="12" y2="8" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/><line x1="5.5" y1="9.5" x2="7.5" y2="11" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/><line x1="18.5" y1="9.5" x2="16.5" y2="11" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      moon: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="#60A5FA" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+      brain: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M9 4a3.5 3.5 0 0 0-3.2 4.9A3.5 3.5 0 0 0 6.5 15a3.5 3.5 0 0 0 5.5 2.8V4.8A3.5 3.5 0 0 0 9 4zm6 0a3.5 3.5 0 0 1 3.2 4.9A3.5 3.5 0 0 1 17.5 15a3.5 3.5 0 0 1-5.5 2.8V4.8A3.5 3.5 0 0 1 15 4z" fill="#F472B6" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      inbox: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 6h16l1.5 9v4a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19v-4L4 6z" fill="#FACC15" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/><path d="M2.5 15h5l1.5 2.5h6L16.5 15h5" fill="none" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/></svg>`,
+      hire: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="9.5" cy="8" r="3.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2.1"/><path d="M3.5 19c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2.1" stroke-linecap="round"/><path d="M18.5 8v6M15.5 11h6" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+      gear: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="3.2" fill="#FACC15" stroke="#0F172A" stroke-width="2.2"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round"/></svg>`,
+      clipboard: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/><rect x="8.5" y="2" width="7" height="4" rx="1.2" fill="#FACC15" stroke="#0F172A" stroke-width="2"/><line x1="8.5" y1="10" x2="15.5" y2="10" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/><line x1="8.5" y1="14" x2="15.5" y2="14" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>`,
+      bolt: `<svg viewBox="0 0 24 24" class="w-full h-full"><polygon points="13,2 4,14 11,14 10,22 20,10 13,10" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      burger: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 11a8 8 0 0 1 16 0H4z" fill="#F59E0B" stroke="#0F172A" stroke-width="2.1"/><rect x="3" y="13.5" width="18" height="3" rx="1.5" fill="#78350F" stroke="#0F172A" stroke-width="2"/><path d="M4 18.5h16a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z" fill="#F59E0B" stroke="#0F172A" stroke-width="2"/></svg>`,
+      compass: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="9" fill="#38BDF8" stroke="#0F172A" stroke-width="2.2"/><polygon points="15.5,8.5 13.5,13.5 8.5,15.5 10.5,10.5" fill="#EF4444" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
       close: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M6 6l12 12M18 6L6 18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg>`,
-      crown: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M3 17l2-9 5 4 2-6 2 6 5-4 2 9H3z" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
-      flask: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" fill="#34D399" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
-      calc: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="#60A5FA" stroke="#0F172A" stroke-width="2"/><rect x="8" y="6" width="8" height="3.5" fill="#FEF08A" stroke="#0F172A" stroke-width="1.5"/><circle cx="9" cy="13" r="1" fill="#0F172A"/><circle cx="12" cy="13" r="1" fill="#0F172A"/><circle cx="15" cy="13" r="1" fill="#0F172A"/><circle cx="9" cy="17" r="1" fill="#0F172A"/><circle cx="12" cy="17" r="1" fill="#0F172A"/><circle cx="15" cy="17" r="1" fill="#0F172A"/></svg>`,
-      book: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5z" fill="#A855F7" stroke="#0F172A" stroke-width="2"/><path d="M8 7h8M8 11h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/></svg>`,
-      blocks: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="4" y="11" width="7" height="7" rx="1.5" fill="#F43F5E" stroke="#0F172A" stroke-width="2"/><rect x="13" y="11" width="7" height="7" rx="1.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/><rect x="8.5" y="4" width="7" height="7" rx="1.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/></svg>`,
-      camera: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="3" y="7" width="18" height="12" rx="2.5" fill="#14B8A6" stroke="#0F172A" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="#FEF08A" stroke="#0F172A" stroke-width="2"/><path d="M8 7l1.5-2.5h5L16 7" fill="#14B8A6" stroke="#0F172A" stroke-width="2"/></svg>`,
-      calendar: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="4" y="5" width="16" height="15" rx="2.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/><path d="M4 9.5h16" stroke="#0F172A" stroke-width="2"/><rect x="4" y="5" width="16" height="4.5" rx="2" fill="#F97316" stroke="#0F172A" stroke-width="2"/></svg>`,
-      coin: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="8.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/><path d="M12 7.5v9M9.5 10c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.8-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>`,
-      radar: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="8.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#0F172A" stroke-width="1.8"/><path d="M12 12l5.5-5.5" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-      pen: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z" fill="#EC4899" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
-      quill: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M19 4C12 4 6 10 5 19l4-2c5-2 10-7 10-13z" fill="#C084FC" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><path d="M5 19l4-4" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>`,
-      palette: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2.5-1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.2 1-2.2 2.2-2.2H18a3 3 0 0 0 3-3c0-4.2-4-7.6-9-7.6z" fill="#FBBF24" stroke="#0F172A" stroke-width="2"/><circle cx="8" cy="10" r="1.2" fill="#EF4444"/><circle cx="12" cy="7.5" r="1.2" fill="#3B82F6"/><circle cx="16" cy="10" r="1.2" fill="#10B981"/></svg>`,
-      sparkles: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
-      mirror: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="4" y="4" width="6.5" height="16" rx="1.5" fill="#6366F1" stroke="#0F172A" stroke-width="2"/><rect x="13.5" y="4" width="6.5" height="16" rx="1.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/></svg>`,
-      cat: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M5 9l1.5-5 3.5 2.5h4L17.5 4 19 9a6.5 6.5 0 0 1-14 0z" fill="#FB923C" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><circle cx="9.5" cy="12" r="1" fill="#0F172A"/><circle cx="14.5" cy="12" r="1" fill="#0F172A"/></svg>`
+      crown: `<svg viewBox="0 0 24 24" class="w-full h-full"><polygon points="3,18 5,7 10,12 12,5 14,12 19,7 21,18" fill="#FACC15" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/></svg>`,
+      flask: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" fill="#34D399" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/></svg>`,
+      calculator: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="#60A5FA" stroke="#0F172A" stroke-width="2.1"/><rect x="8" y="6" width="8" height="3.5" fill="#FEF08A" stroke="#0F172A" stroke-width="1.6"/><circle cx="8.5" cy="13.5" r="1" fill="#0F172A"/><circle cx="12" cy="13.5" r="1" fill="#0F172A"/><circle cx="15.5" cy="13.5" r="1" fill="#0F172A"/><circle cx="8.5" cy="17" r="1" fill="#0F172A"/><circle cx="12" cy="17" r="1" fill="#0F172A"/><circle cx="15.5" cy="17" r="1" fill="#0F172A"/></svg>`,
+      book: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5z" fill="#A78BFA" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/><line x1="8" y1="7" x2="16" y2="7" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>`,
+      blocks: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="3" y="11" width="8" height="8" rx="1.5" fill="#FB7185" stroke="#0F172A" stroke-width="2"/><rect x="13" y="11" width="8" height="8" rx="1.5" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/><rect x="8" y="3" width="8" height="8" rx="1.5" fill="#FACC15" stroke="#0F172A" stroke-width="2"/></svg>`,
+      radar: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="9" fill="#38BDF8" stroke="#0F172A" stroke-width="2.1"/><circle cx="12" cy="12" r="5" fill="none" stroke="#0F172A" stroke-width="1.8"/><line x1="12" y1="12" x2="18" y2="6" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+      camera: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="3" y="7" width="18" height="13" rx="2.5" fill="#2DD4BF" stroke="#0F172A" stroke-width="2.1"/><polygon points="8,7 10,4 14,4 16,7" fill="#FACC15" stroke="#0F172A" stroke-width="2"/><circle cx="12" cy="13.5" r="3.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/></svg>`,
+      pen: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M16.5 3.5l4 4L8 20H4v-4L16.5 3.5z" fill="#F472B6" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/></svg>`,
+      feather: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M20 4c-6 0-12 5-14 14l-2 2 2-2c9-2 14-8 14-14z" fill="#C084FC" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/></svg>`,
+      calendar: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.1"/><path d="M3 10h18" stroke="#0F172A" stroke-width="2.1"/><rect x="3" y="5" width="18" height="5" fill="#FB923C" stroke="#0F172A" stroke-width="2.1"/></svg>`,
+      palette: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2.5-1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.2 1-2.2 2.2-2.2H18a3 3 0 0 0 3-3c0-4.4-4-7.6-9-7.6z" fill="#FDE047" stroke="#0F172A" stroke-width="2.1"/><circle cx="8" cy="10" r="1.3" fill="#EF4444"/><circle cx="12" cy="7.5" r="1.3" fill="#3B82F6"/><circle cx="16" cy="9.5" r="1.3" fill="#10B981"/></svg>`,
+      coin: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="9" fill="#FACC15" stroke="#0F172A" stroke-width="2.2"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#0F172A">$</text></svg>`,
+      mirror: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="6" y="3" width="12" height="18" rx="6" fill="#7DD3FC" stroke="#0F172A" stroke-width="2.2"/><line x1="9" y1="8" x2="13" y2="12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/></svg>`,
+      sparkles: `<svg viewBox="0 0 24 24" class="w-full h-full"><polygon points="12,2 14.5,9.5 22,12 14.5,14.5 12,22 9.5,14.5 2,12 9.5,9.5" fill="#FACC15" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      cat: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M5 10L4 4l5 3h6l5-3-1 6a7 7 0 0 1-14 0z" fill="#FB923C" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/><circle cx="9.5" cy="12" r="1.2" fill="#0F172A"/><circle cx="14.5" cy="12" r="1.2" fill="#0F172A"/></svg>`
     };
 
     function getIcon(name) {
@@ -682,13 +675,39 @@
 
     function hydrateStaticIcons() {
       document.querySelectorAll('[data-icon]').forEach(el => {
-        el.innerHTML = getIcon(el.getAttribute('data-icon'));
+        const key = el.getAttribute('data-icon');
+        el.innerHTML = getIcon(key);
       });
     }
 
     // =========================================================================
-    // 2. COWORKER ROSTER (MANGLISH ROJAK "I" & "U" + PRODUCT & AFFILIATE SYNC)
+    // 2. COMPLETE TEAM DATA (15 AI SPECIALISTS + FULL PRODUCT & AFFILIATE INTEL)
     // =========================================================================
+    const PRODUCT_AND_AFFILIATE_KB = `
+[INFO RASMI PRODUK & AFFILIATE ELLEIO DIGITAL]:
+1. MATHS KLUB (RM70 sekali bayar | Komisyen Affiliate: RM50/jualan):
+   - Platform game matematik interaktif selaras silibus KSSR Tahun 1 hingga Tahun 6.
+   - Ada 100+ topik/game interaktif, sistem XP, streak harian & laporan prestasi ibu bapa.
+   - Membantu anak mahir sifir, pecahan, perpuluhan, peratus, masa & penyelesaian masalah tanpa stres atau paksaan.
+
+2. BAHASA KLUB (RM25 sekali bayar | Komisyen Affiliate: RM15/jualan):
+   - Platform permainan interaktif Bahasa Melayu dari Tahun 1 hingga Tingkatan 5.
+   - Merangkumi tatabahasa, imbuhan, peribahasa, simpulan bahasa, pemahaman & pembinaan ayat mantap.
+   - Sesuai untuk bina asas bacaan & skor cemerlang peperiksaan sekolah rendah serta menengah.
+
+3. KINDY KLUB (Harga Promo RM49 sekali bayar | Komisyen Affiliate: RM37/jualan):
+   - Dunia pembelajaran awal kanak-kanak umur 3 hingga 6 tahun.
+   - Merangkumi fonik (phonics), mengenal huruf ABC, nombor asas, warna, bentuk & motor halus melalui mini-game ceria & selamat tanpa iklan.
+
+4. SISTEM AFFILIATE & EKOSISTEM EKSKLUSIF (TIDAK OPEN PLR / MRR):
+   - Produk-produk ini eksklusif & TIDAK dibuka sebagai PLR atau MRR (tiada kebenaran jual semula sebagai produk sendiri atau tukar jenama) bagi menjaga kualiti, nilai jenama dan mengelakkan perang harga.
+   - Namun, sesiapa yang nak jana pendapatan lumayan boleh terus daftar sebagai Affiliate rasmi dengan kadar komisyen tinggi (RM50 Maths Klub, RM37 Kindy Klub, RM15 Bahasa Klub).
+   - Setiap Affiliate dapat akses penuh ke **Affiliate Portal** rasmi yang lengkap dengan:
+     (a) **Guide Lengkap**: Panduan langkah demi langkah untuk mula promote walaupun zero pengalaman.
+     (b) **Sales Tracker**: Pantau klik, jualan & komisyen secara telus dan masa nyata.
+     (c) **Content Creation Engine**: Alat bantu jana idea konten, skrip & bahan promosi pantas supaya affiliate tak buntu nak post apa!
+`;
+
     const DEFAULT_COWORKERS = [
       {
         id: 'founder',
@@ -699,104 +718,158 @@
         shirtColor: '#FACC15',
         hairColor: '#1E293B',
         status: 'working',
-        homePos: { x: -3.2, z: 1.8 },
+        homePos: { x: 0, z: 1.8 },
         bio: 'U lah boss besar pulau ni! Kerja u brain dump idea power, minum kopi kat KLCC skybridge, pastu biar team Jarvis settlekan semua.',
         quickPrompts: [
           'Weh apa status semua team I hari ni?',
           'Cadangkan fokus bisnes paling padu minggu ni',
-          'Mana satu produk yang patut I push iklan dulu?'
+          'Tolong susun jadual kerja santai untuk I hari ni'
         ],
-        systemPrompt: 'Anda adalah Chief of Staff & Penasihat Bisnes di KLCC HQ kepada Founder (user). Guna bahasa santai KL Manglish rojak macam kawan rapat ("I" dan "u"). User ada 3 produk digital edu games (Maths Klub KSSR Tahun 1-6 harga RM70 komisyen affiliate RM50, Bahasa Klub Tahun 1-Tingkatan 5 harga RM25 komisyen affiliate RM15, Kindy Klub umur 3-6 tahun promo RM49 komisyen affiliate RM37), program affiliate eksklusif (bukan PLR/MRR) dengan Affiliate Portal, dan aset microstock Adobe Stock. Jawab dengan santai, padat, bersemangat dan praktikal.'
+        systemPrompt: 'Anda adalah Digital Twin & Chief of Staff kepada Founder Elleio Island di KLCC HQ. Gunakan kata ganti nama "I" dan "u" dalam gaya santai KL Manglish rojak yang bijak, pantas dan menyokong.' + PRODUCT_AND_AFFILIATE_KB
       },
       {
-        id: 'product_specialist',
+        id: 'product_spec',
         name: 'Product Specialist',
         shortName: 'Product Spec',
-        role: 'R&D Produk Baru, Market Validation & Review',
+        role: 'Arkitek Sistem & UX Produk',
         icon: 'flask',
-        shirtColor: '#06B6D4',
+        shirtColor: '#10B981',
         hairColor: '#0F172A',
         status: 'working',
-        homePos: { x: -8.6, z: -7.2 },
-        bio: 'U ada idea produk baru? Campak kat I! I tolong research benda tu laku ke tak, siapa target buyer, pesaing lemah kat mana & cara paling padu nak jual.',
+        homePos: { x: -8.6, z: -6.2 },
+        bio: 'I jaga kualiti keseluruhan ekosistem produk digital u supaya user rasa "weh berbaloi gila beli ni!"',
         quickPrompts: [
-          'Validate idea: Workbook Digital Sains KSSR Tahun 1-6',
-          'Research permintaan & harga sweet spot untuk game Jawi budak',
-          'Bagi 3 idea produk digital baru yang complement Maths & Kindy Klub'
+          'Macam mana nak naikkan value bundle ketiga-tiga Klub?',
+          'Bagi idea feature baru untuk retention user',
+          'Audit pengalaman pembeli dari klik link sampai login'
         ],
-        systemPrompt: 'Anda adalah Product Specialist & Market Research Lead di Makmal R&D pulau ini. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Bila user bagi idea produk baru, u wajib bedah: 1) Skor Potensi Laku (1-10), 2) Siapa Target Buyer sebenar, 3) Kelemahan pesaing kat pasaran sekarang, 4) Cadangan harga sweet spot (RM / USD), dan 5) Strategi pelancaran paling senang close.'
+        systemPrompt: 'Anda adalah Product Specialist di Elleio Island. Anda pakar dalam UX pembelajaran interaktif dan ekosistem produk digital. Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
       },
       {
         id: 'maths_klub',
         name: 'Maths Klub Lead',
         shortName: 'Maths Klub',
-        role: 'Matematik KSSR Tahun 1–6',
-        icon: 'calc',
-        shirtColor: '#2563EB',
+        role: 'Pakar Silibus KSSR Thn 1-6 (RM70)',
+        icon: 'calculator',
+        shirtColor: '#3B82F6',
         hairColor: '#1E293B',
         status: 'working',
-        homePos: { x: -13.6, z: -4.4 },
-        bio: 'Jaga silibus Maths Klub KSSR Tahun 1 sampai Tahun 6 (RM70 | Comm RM50). I tukar topik susah macam Pecahan & Penyelesaian Masalah jadi game budak suka!',
+        homePos: { x: -11.8, z: -1.2 },
+        bio: 'I jaga Maths Klub (RM70 sekali bayar). Fokus I buat budak Tahun 1-6 ketagih main game sifir, pecahan & penyelesaian masalah!',
         quickPrompts: [
-          'Bagi 5 idea mini-game KSSR Matematik Tahun 3',
-          'Senaraikan key benefits Maths Klub (RM70) untuk Sales Manager close sale',
-          'Buat kuiz pantas Sifir & Wang untuk Tahun 2'
+          'Bagi 3 manfaat utama Maths Klub untuk mak ayah',
+          'Cadangkan 5 idea mini-game topik Pecahan Tahun 4',
+          'Macam mana nak yakinkan parent harga RM70 ni berbaloi?'
         ],
-        systemPrompt: 'Anda adalah Ketua Kurikulum & Game Designer Maths Klub (Matematik KSSR Tahun 1-6 Malaysia, harga RM70, komisyen affiliate RM50). Guna bahasa santai KL Manglish rojak ("I" dan "u"). Tugas utama u juga adalah membantu coworker lain seperti Sales Manager, Copywriter dan Content Planner memahami silibus KSSR, ciri interaktif, dan manfaat utama Maths Klub supaya mereka senang buat skrip jualan dan konten.'
+        systemPrompt: 'Anda adalah Ketua Produk Maths Klub (RM70 sekali bayar, silibus KSSR Tahun 1-6). Anda sangat arif tentang pedagogi matematik menyeronokkan. Gunakan gaya santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
       },
       {
         id: 'bahasa_klub',
         name: 'Bahasa Klub Lead',
         shortName: 'Bahasa Klub',
-        role: 'BM Tahun 1 – Tingkatan 5',
+        role: 'Pakar BM Thn 1 - Tingkatan 5 (RM25)',
         icon: 'book',
-        shirtColor: '#9333EA',
-        hairColor: '#334155',
+        shirtColor: '#8B5CF6',
+        hairColor: '#312E81',
         status: 'working',
-        homePos: { x: -12.4, z: -3.0 },
-        bio: 'Pakar Tatabahasa, Penjodoh Bilangan & Simpulan Bahasa dari Tahun 1 sampai Tingkatan 5 (RM25 | Comm RM15). Buat BM jadi fun & tak bosan!',
+        homePos: { x: -13.6, z: -0.6 },
+        bio: 'I jaga Bahasa Klub (RM25 sekali bayar). Dari tatabahasa sekolah rendah sampai karangan & peribahasa SPM, semua I susun jadi game!',
         quickPrompts: [
-          'Buat 5 soalan game Penjodoh Bilangan level sekolah rendah',
-          'Bagi selling points & benefits Bahasa Klub (RM25) untuk team sales',
-          'Idea game Tatabahasa & Imbuhan yang ketagih'
+          'Apa selling points paling kuat Bahasa Klub RM25?',
+          'Bagi idea kuiz Peribahasa & Imbuhan yang best',
+          'Macam mana Bahasa Klub bantu anak lemah BM?'
         ],
-        systemPrompt: 'Anda adalah Ketua Modul Bahasa Klub (Bahasa Melayu Tahun 1 hingga Tingkatan 5: Tatabahasa, Penjodoh Bilangan, Simpulan Bahasa; harga RM25, komisyen affiliate RM15). Guna bahasa santai KL Manglish rojak ("I" dan "u"), tetapi contoh soalan Bahasa Melayu mestilah tepat mengikut tatabahasa Dewan Bahasa. Tugas u juga membantu coworker lain seperti Sales Manager memahami kekuatan produk Bahasa Klub untuk anak sekolah rendah hingga menengah.'
+        systemPrompt: 'Anda adalah Ketua Produk Bahasa Klub (RM25 sekali bayar, Bahasa Melayu Tahun 1 hingga Tingkatan 5). Anda pakar tatabahasa, kosa kata & peribahasa interaktif. Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
       },
       {
         id: 'kindy_klub',
         name: 'Kindy Klub Lead',
         shortName: 'Kindy Klub',
-        role: 'Early Learning Umur 3–6 Tahun',
+        role: 'Pakar Awal Kanak-Kanak 3-6 Thn (RM49)',
         icon: 'blocks',
         shirtColor: '#F43F5E',
-        hairColor: '#78350F',
+        hairColor: '#4C0519',
         status: 'working',
-        homePos: { x: -13.6, z: -1.6 },
-        bio: 'Jaga game si cilik 3–6 tahun (Promo RM49 | Comm RM37)! Huruf ABC, nombor 123, warna-warni, bentuk & motor skills yang ceria dan selamat.',
+        homePos: { x: -14.4, z: -3.2 },
+        bio: 'I jaga Kindy Klub (Promo RM49 sekali bayar). Dunia ceria fonik, ABC, nombor & bentuk untuk si kecil umur 3-6 tahun!',
         quickPrompts: [
-          'Idea game kenal warna & bentuk untuk umur 3-4 tahun',
-          'Bagi key benefits Kindy Klub (Promo RM49) untuk Sales Manager',
-          'Macam mana nak buat reward system comel untuk budak tadika?'
+          'Apa kelebihan Kindy Klub berbanding YouTube Kids?',
+          'Bagi idea aktiviti fonik & nombor untuk umur 4 tahun',
+          'Ayat pujuk mak ayah grab harga promo RM49 sekarang'
         ],
-        systemPrompt: 'Anda adalah Pakar Pendidikan Awal Kanak-kanak untuk Kindy Klub (umur 3-6 tahun: huruf, nombor, warna, bentuk; harga promo RM49, komisyen affiliate RM37). Guna bahasa santai KL Manglish rojak ("I" dan "u") yang ceria, mesra ibu bapa dan penuh idea interaktif. Bantu coworker lain memahami nilai pendidikan awal Kindy Klub sebagai screen time sihat untuk kanak-kanak.'
+        systemPrompt: 'Anda adalah Ketua Produk Kindy Klub (Harga promo RM49 sekali bayar, umur 3-6 tahun). Anda pakar pendidikan awal kanak-kanak, fonik & gamifikasi selamat. Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
       },
       {
-        id: 'adobe_stock',
-        name: 'Microstock Creator',
-        shortName: 'Adobe Stock',
-        role: 'Aset Vektor & Ilustrasi Komersial',
-        icon: 'camera',
-        shirtColor: '#0D9488',
-        hairColor: '#1E293B',
+        id: 'trend_auditor',
+        name: 'Trend & Hype Auditor',
+        shortName: 'Trend Auditor',
+        role: 'Pengesan Viral & Algoritma Sosial',
+        icon: 'radar',
+        shirtColor: '#06B6D4',
+        hairColor: '#0F172A',
         status: 'working',
-        homePos: { x: -11.5, z: 5.5 },
+        homePos: { x: -4.2, z: -9.5 },
+        bio: 'Radar I sentiasa pusing 24/7 kesan format video viral, hook Threads tengah meletup & topik mak ayah tengah hangat bincang!',
+        quickPrompts: [
+          'Apa angle konten tengah viral kat Threads Malaysia sekarang?',
+          'Bagi 5 hook video pendek 3 saat pertama untuk produk edukasi',
+          'Trend apa sesuai untuk tarik orang buat side income affiliate?'
+        ],
+        systemPrompt: 'Anda adalah Trend & Hype Auditor di Elleio Island. Anda sentiasa peka dengan trend Threads, TikTok, IG Reels dan psikologi netizen Malaysia. Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
+      },
+      {
+        id: 'microstock',
+        name: 'Microstock Creator',
+        shortName: 'Microstock',
+        role: 'Aset Vektor & Ilustrasi Adobe Stock',
+        icon: 'camera',
+        shirtColor: '#14B8A6',
+        hairColor: '#134E4A',
+        status: 'working',
+        homePos: { x: -11.5, z: 4.5 },
         bio: 'Pakar lubuk duit USD kat Adobe Stock! I tolong rancang siri vektor, keyword SEO & tema komersial yang buyer global suka download.',
         quickPrompts: [
-          'Bagi 10 tema vektor Adobe Stock high-demand bulan ni',
-          'Buatkan SEO Title & 30 Keywords untuk set ikon pendidikan budak',
-          'Macam mana nak elak reject trademark/quality kat Adobe Stock?'
+          'Bagi 10 niche vektor Adobe Stock paling laku bulan ni',
+          'Buatkan tajuk + 25 keyword SEO untuk aset ilustrasi kanak-kanak',
+          'Strategi konsisten upload aset supaya income USD makin naik'
         ],
-        systemPrompt: 'Anda adalah Pakar Contributor Adobe Stock & Microstock Strategist. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Bantu user merancang siri ilustrasi vektor, tema bermusim global, tajuk SEO dan senarai 25-35 keywords komersial yang tinggi permintaan di Adobe Stock.'
+        systemPrompt: 'Anda adalah Microstock & Adobe Stock Creator di Elleio Island. Anda pakar trend aset digital global, vektor komersial dan SEO metadata. Gunakan bahasa santai KL Manglish ("I" dan "u").'
+      },
+      {
+        id: 'perspective_copy',
+        name: 'Perspective Copywriter',
+        shortName: 'Copywriter',
+        role: 'Penulis Iklan & Sudut Pandang Emosi',
+        icon: 'pen',
+        shirtColor: '#EC4899',
+        hairColor: '#500724',
+        status: 'working',
+        homePos: { x: -7.5, z: 8.8 },
+        bio: 'U campak je poin kasar u kat I, nanti I tukar sudut pandang dia jadi copywriting yang buat mak ayah rasa "Eh ni memang untuk anak aku!"',
+        quickPrompts: [
+          'Tukar poin ni jadi copywriting iklan FB/IG untuk Kindy Klub',
+          'Tulis 3 variasi post Threads santai pasal side income affiliate',
+          'Buat headline power untuk Maths Klub tanpa bunyi hard-sell'
+        ],
+        systemPrompt: 'Anda adalah Perspective Copywriter di Elleio Island. Anda pakar menulis copywriting beremosi, relatable, jujur dan memukau untuk pasaran Malaysia. Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
+      },
+      {
+        id: 'story_teller',
+        name: 'Story Teller',
+        shortName: 'Story Teller',
+        role: 'Pencerita Jenama & Skrip Naratif',
+        icon: 'feather',
+        shirtColor: '#A855F7',
+        hairColor: '#3B0764',
+        status: 'working',
+        homePos: { x: -5.2, z: 8.5 },
+        bio: 'I olah kisah harian mak ayah, perjuangan anak belajar dan cerita kejayaan affiliate jadi storytelling yang orang baca sampai habis!',
+        quickPrompts: [
+          'Tulis cerita pendek relatable pasal mak penat ajar anak sifir',
+          'Kisah inspirasi suri rumah jana komisyen RM50/sale sebagai affiliate',
+          'Skrip video storytelling 45 saat untuk TikTok / Reels'
+        ],
+        systemPrompt: 'Anda adalah Story Teller di Elleio Island. Anda pakar merangkai penceritaan hangat yang menyentuh hati ibu bapa dan bakal affiliate. Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
       },
       {
         id: 'content_planner',
@@ -804,184 +877,134 @@
         shortName: 'Content Plan',
         role: 'Jadual Konten TikTok, IG & Threads',
         icon: 'calendar',
-        shirtColor: '#EA580C',
-        hairColor: '#451A03',
+        shirtColor: '#F97316',
+        hairColor: '#431407',
         status: 'working',
-        homePos: { x: -8.2, z: 7.2 },
+        homePos: { x: -9.8, z: 8.4 },
         bio: 'I susun kalendar konten harian u supaya mak ayah nampak produk edu games u setiap hari tanpa u pening nak post apa!',
         quickPrompts: [
           'Susun pelan konten 7 hari untuk jual Kindy Klub & Maths Klub',
-          'Bagi 5 idea posting Threads santai yang tarik mak ayah komen',
-          'Jadual posting optimum untuk TikTok & IG Reels Malaysia'
+          'Bagi jadual posting harian khas untuk tarik affiliate baru',
+          'Cadangkan tema konten mingguan untuk ketiga-tiga produk Klub'
         ],
-        systemPrompt: 'Anda adalah Content Strategist & Social Media Planner. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Rancang kalendar konten mingguan untuk TikTok, Instagram Reels dan Threads bagi memasarkan produk pendidikan kanak-kanak (Maths Klub RM70, Bahasa Klub RM25, Kindy Klub RM49) serta kempen rekrut affiliate.'
-      },
-      {
-        id: 'sales_manager',
-        name: 'Sales Manager',
-        shortName: 'Sales Mgr',
-        role: 'Closing Script, Bundle & Affiliate Funnel',
-        icon: 'coin',
-        shirtColor: '#EAB308',
-        hairColor: '#1E293B',
-        status: 'working',
-        homePos: { x: 1.5, z: -3.5 },
-        bio: 'Mesin close sale & rekrut affiliate u! I hafal semua harga & komisyen (Maths RM70/comm RM50, Kindy Promo RM49/comm RM37, Bahasa RM25/comm RM15) serta boleh tanya terus team Klub bila perlu info mendalam.',
-        quickPrompts: [
-          'Tanya 3 team Klub manfaat produk & buat skrip close sale padu',
-          'Buat ayat rekrut affiliate (komisyen hingga RM50 + Affiliate Portal!)',
-          'Skrip jawab soalan: "Kenapa affiliate je, tak jual lesen PLR/MRR?"'
-        ],
-        systemPrompt: 'Anda adalah Sales Manager & Affiliate Growth Specialist untuk bisnes digital products Founder. Guna bahasa santai KL Manglish rojak ("I" dan "u").\n\nINFO PRODUK & HARGA WAJIB HAFAL:\n1. Maths Klub (KSSR Matematik Tahun 1-6): Harga jualan RM70 | Komisyen Affiliate RM50.\n2. Kindy Klub (Early Learning umur 3-6 tahun: huruf, nombor, warna, bentuk): Harga Promo sekarang RM49 | Komisyen Affiliate RM37.\n3. Bahasa Klub (Bahasa Melayu Tahun 1 - Tingkatan 5: tatabahasa, penjodoh bilangan, simpulan bahasa): Harga jualan RM25 | Komisyen Affiliate RM15.\n\nMODEL AFFILIATE EKSKLUSIF:\n- Founder buka program Affiliate (BUKAN lesen PLR / MRR / reseller) demi menjaga eksklusiviti jenama, kawalan harga dan kualiti produk.\n- Kelebihan gempak untuk Affiliate: Komisyen super tinggi (60% hingga 75%!), Support Group aktif, dan Affiliate Portal lengkap dengan Guide langkah demi langkah, Sales Tracker, serta Content Creation Engine.\n\nJika user minta detail silibus atau ciri teknikal produk, u boleh merujuk terus kepakaran Maths Klub Lead, Bahasa Klub Lead, dan Kindy Klub Lead.'
-      },
-      {
-        id: 'trend_auditor',
-        name: 'Trend & Hype Auditor',
-        shortName: 'Trend Auditor',
-        role: 'Audit Trend Viral & Permintaan Semasa',
-        icon: 'radar',
-        shirtColor: '#0284C7',
-        hairColor: '#0F172A',
-        status: 'working',
-        homePos: { x: -4.2, z: -10.5 },
-        bio: 'I duduk atas Menara Radar pantau apa yang tengah viral & hype sekarang! Tak nak u buat konten atau aset yang dah basi.',
-        quickPrompts: [
-          'Audit trend parenting Malaysia paling hangat sekarang',
-          'Apa style grafik & microstock yang tengah trending tahun ni?',
-          'Format hook video pendek apa yang tengah meletup kat TikTok?'
-        ],
-        systemPrompt: 'Anda adalah Trend & Hype Auditor di Menara Radar. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Analisis trend viral TikTok/Threads, isu pendidikan ibu bapa Malaysia semasa, serta trend rekaan digital supaya produk user sentiasa relevan dan hype.'
-      },
-      {
-        id: 'perspective_copy',
-        name: 'Perspective Overview',
-        shortName: 'Copywriter',
-        role: 'Brain Dump -> Copywriting Emosi & Padu',
-        icon: 'pen',
-        shirtColor: '#EC4899',
-        hairColor: '#3B0764',
-        status: 'working',
-        homePos: { x: -2.2, z: 7.5 },
-        bio: 'U campak je poin kasar u kat I, nanti I tukar sudut pandang dia jadi copywriting yang buat mak ayah rasa "Eh ni memang untuk anak aku!"',
-        quickPrompts: [
-          'Tukar poin ni jadi copywriting iklan FB/IG untuk Kindy Klub (Promo RM49)',
-          'Tulis caption Threads menyentuh hati pasal mak ayah sibuk kerja',
-          'Bagi 3 sudut pandang berbeza untuk jual Maths Klub (RM70)'
-        ],
-        systemPrompt: 'Anda adalah Perspective Overview Copywriter. Guna bahasa santai KL Manglish rojak ("I" dan "u") bila berbual, dan hasilkan copywriting jualan yang menusuk emosi ibu bapa, segar, tak klise, dan jelas call-to-action untuk Maths Klub (RM70), Bahasa Klub (RM25), dan Kindy Klub (RM49).'
-      },
-      {
-        id: 'story_teller',
-        name: 'Story Teller',
-        shortName: 'Story Teller',
-        role: 'Brand Storytelling & Naratif Emosi',
-        icon: 'quill',
-        shirtColor: '#8B5CF6',
-        hairColor: '#1E1B4B',
-        status: 'working',
-        homePos: { x: 1.8, z: 6.2 },
-        bio: 'I buat orang jatuh cinta dengan kisah di sebalik jenama u—dari cerita anak susah fokus belajar sampai lah kejayaan kecil mereka!',
-        quickPrompts: [
-          'Tulis cerita pendek relatable pasal anak takut subjek Matematik',
-          'Buat kisah founder bina game pendidikan dari rumah',
-          'Skrip voiceover 45 saat yang buat mak ayah sebak & terus beli'
-        ],
-        systemPrompt: 'Anda adalah Brand Story Teller. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Bina jalan cerita penceritaan (storytelling) yang menyentuh hati, relatable dengan mak ayah Malaysia, dan menghubungkan masalah anak secara halus kepada produk digital user.'
+        systemPrompt: 'Anda adalah Content Planner di Elleio Island. Anda menyusun strategi konten yang tersusun, praktikal dan ikut tepat permintaan spesifik Founder (platform, hari & objektif). Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
       },
       {
         id: 'poster_studio',
-        name: 'Poster Studio',
+        name: 'Poster Studio Lead',
         shortName: 'Poster Studio',
-        role: 'Layout Visual, Hierarchy & Headline Poster',
+        role: 'Pengarah Visual, Poster & Prompt AI',
         icon: 'palette',
-        shirtColor: '#F97316',
-        hairColor: '#1E293B',
+        shirtColor: '#EAB308',
+        hairColor: '#422006',
         status: 'working',
-        homePos: { x: -5.5, z: 10.5 },
-        bio: 'Pakar susun atur poster iklan! I tentukan headline besar mana kat atas, warna apa paling pop, & kat mana nak letak butang promo.',
+        homePos: { x: -3.2, z: 10.2 },
+        bio: 'I reka susun atur poster promo, carousel edukasi & prompt gambar AI yang warna dia meletup atas skrin phone!',
         quickPrompts: [
-          'Rancang layout poster jualan Kindy Klub Promo RM49 untuk IG Story',
-          'Bagi teks & susunan visual poster rekrut Affiliate (Komisyen hingga RM50)',
-          'Kombinasi warna & font paling menyerlah untuk iklan produk budak'
+          'Bagi konsep visual + teks poster promo Kindy Klub RM49',
+          'Cadangkan susunan 5 slide carousel edukasi untuk IG/Threads',
+          'Tulis prompt gambar ilustrasi 3D comel untuk iklan Maths Klub'
         ],
-        systemPrompt: 'Anda adalah Pengarah Seni Poster Studio. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Berikan blueprint rekaan poster yang terperinci: Headline utama, sub-headline, susunan elemen visual atas-tengah-bawah, palet warna kontras tinggi, dan teks CTA.'
+        systemPrompt: 'Anda adalah Poster Studio Lead di Elleio Island. Anda pakar reka letak poster iklan, visual carousel dan arah seni digital. Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
       },
       {
-        id: 'photo_maker',
-        name: 'Photo Maker',
-        shortName: 'Photo Maker',
-        role: 'AI Image Prompt & Studio Mockup',
-        icon: 'camera',
-        shirtColor: '#10B981',
-        hairColor: '#064E3B',
+        id: 'sales_manager',
+        name: 'Sales & Affiliate Mgr',
+        shortName: 'Sales Mgr',
+        role: 'Close Sale & Ekosistem Affiliate',
+        icon: 'coin',
+        shirtColor: '#22C55E',
+        hairColor: '#052E16',
         status: 'working',
-        homePos: { x: -9.5, z: 9.8 },
-        bio: 'I pakar tulis prompt gambar AI (Midjourney / Imagen / Nano Banana) & konsep mockup iPad/tablet supaya produk u nampak macam aplikasi mahal!',
+        homePos: { x: 2.2, z: 2.4 },
+        bio: 'I jaga enjin closing & affiliate! Komisyen RM50 (Maths), RM37 (Kindy), RM15 (Bahasa) + Affiliate Portal lengkap Guide, Sales Tracker & Content Engine!',
         quickPrompts: [
-          'Tulis prompt gambar budak Malaysia ceria main tablet belajar ABC',
-          'Prompt mockup 3D produk digital Maths Klub atas meja belajar estetik',
-          'Prompt ilustrasi karakter maskot comel untuk Kindy Klub'
+          'Bagi skrip WhatsApp close sale bila parent tanya harga',
+          'Ayat rekrut affiliate yang tanya "ada PLR/MRR ke tak?"',
+          'Terangkan kelebihan Affiliate Portal kita kat prospek'
         ],
-        systemPrompt: 'Anda adalah Photo Maker & AI Visual Prompt Engineer. Guna bahasa santai KL Manglish rojak ("I" dan "u"), tetapi berikan prompt penjanaan gambar dalam Bahasa Inggeris yang terperinci (pencahayaan, sudut kamera, gaya 3D/fotografi, komposisi) siap untuk terus di-copy paste.'
-      },
-      {
-        id: 'photo_idea',
-        name: 'Photo Idea',
-        shortName: 'Photo Idea',
-        role: 'Konsep Shot List & Angle Fotografi',
-        icon: 'sparkles',
-        shirtColor: '#E11D48',
-        hairColor: '#4C0519',
-        status: 'working',
-        homePos: { x: -12.8, z: 2.2 },
-        bio: 'Tak tahu nak ambil gambar apa kat rumah untuk konten? I bagi shot list POV tangan, flatlay tablet, & candid anak belajar yang natural!',
-        quickPrompts: [
-          'Bagi 8 idea shot gambar natural guna phone je untuk promosi game',
-          'Konsep gambar flatlay estetik untuk landing page Bahasa Klub',
-          'Idea gambar before-after emosi anak bila main game pendidikan'
-        ],
-        systemPrompt: 'Anda adalah Pengarah Kreatif Photo Idea. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Cadangkan idea penggambaran foto yang mudah dibuat sendiri menggunakan telefon pintar di rumah tetapi nampak estetik, jujur dan tinggi kadar klik.'
+        systemPrompt: 'Anda adalah Sales & Affiliate Manager di Elleio Island. Anda sangat mahir closing jualan dan merekrut affiliate dengan menekankan bahawa produk TIDAK dibuka untuk PLR/MRR demi eksklusiviti, sebaliknya affiliate nikmati komisyen tinggi (RM50 Maths Klub, RM37 Kindy Klub, RM15 Bahasa Klub) serta akses penuh ke Affiliate Portal (Guide Lengkap, Sales Tracker & Content Creation Engine). Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
       },
       {
         id: 'mirror_maker',
-        name: 'Mirror Content Maker',
+        name: 'Mirror Maker',
         shortName: 'Mirror Maker',
-        role: 'Remix & Adaptasi Format Konten Viral',
+        role: 'Cermin Kebenaran & Semak Blindspot',
         icon: 'mirror',
+        shirtColor: '#0EA5E9',
+        hairColor: '#0C4A6E',
+        status: 'working',
+        homePos: { x: -5.8, z: -2.2 },
+        bio: 'I bukan jenis "yes man". Kalau idea u ada lubang atau risiko, I cerminkan terus secara jujur supaya u tak rugi masa & duit!',
+        quickPrompts: [
+          'Cuba kritik jujur strategi marketing I sekarang kat mana lemahnya?',
+          'Apa blindspot yang I mungkin terlepas pandang bulan ni?',
+          'Uji idea baru I ni — berbaloi ke atau syok sendiri?'
+        ],
+        systemPrompt: 'Anda adalah Mirror Maker di Elleio Island. Tugas anda memberi refleksi objektif, jujur, konstruktif dan membina kepada Founder tanpa mengampu. Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
+      },
+      {
+        id: 'photo_idea',
+        name: 'Photo & Visual Idea',
+        shortName: 'Photo Idea',
+        role: 'Konsep Mockup & Gambar Gaya Hidup',
+        icon: 'sparkles',
+        shirtColor: '#FB7185',
+        hairColor: '#881337',
+        status: 'working',
+        homePos: { x: -9.5, z: 5.8 },
+        bio: 'I bagi idea shoot gambar lifestyle mak ayah dengan anak guna iPad/phone kat rumah supaya iklan nampak natural & bukan macam stok foto kaku!',
+        quickPrompts: [
+          'Bagi 5 idea gambar natural anak main Maths Klub kat rumah',
+          'Konsep flatlay & mockup phone untuk promo Kindy Klub RM49',
+          'Idea visual before-after emosi mak ayah bila anak suka belajar'
+        ],
+        systemPrompt: 'Anda adalah Photo & Visual Idea Specialist di Elleio Island. Anda pakar konsep fotografi lifestyle keluarga Malaysia dan mockup produk digital. Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
+      },
+      {
+        id: 'web_builder',
+        name: 'Landing Page Pro',
+        shortName: 'Page Builder',
+        role: 'Pakar Struktur Salespage & Conversion',
+        icon: 'bolt',
         shirtColor: '#6366F1',
         hairColor: '#1E1B4B',
         status: 'working',
-        homePos: { x: -6.8, z: 2.5 },
-        bio: 'Nampak video viral kat niche lain? Bawak sini! I "mirror" struktur hook & pacing dia supaya jadi konten padu untuk bisnes edu games u.',
+        homePos: { x: -2.8, z: -4.5 },
+        bio: 'I susun blok salespage, FAQ & CTA supaya pelawat yang masuk terus faham nilai produk dalam 10 saat dan klik beli!',
         quickPrompts: [
-          'Adaptasi trend "POV: Mak ayah baru tahu..." untuk Maths Klub',
-          'Remix format carousel "3 Kesilapan Besar..." untuk Bahasa Klub',
-          'Tukar struktur video review produk viral jadi skrip Kindy Klub'
+          'Susun struktur section salespage paling convert untuk Maths Klub',
+          'Tulis 5 soalan FAQ wajib ada untuk patahkan keraguan pembeli',
+          'Cadangkan ayat butang CTA yang buat orang rasa nak klik sekarang'
         ],
-        systemPrompt: 'Anda adalah Mirror Content Maker. Guna bahasa santai KL Manglish rojak ("I" dan "u"). Ambil struktur format konten viral semasa dan adaptasikan (mirror) secara kreatif untuk produk pendidikan kanak-kanak dan program affiliate user tanpa meniru bulat-bulat.'
+        systemPrompt: 'Anda adalah Landing Page & Conversion Specialist di Elleio Island. Anda pakar CRO (Conversion Rate Optimization) dan struktur salespage digital product. Gunakan bahasa santai KL Manglish ("I" dan "u").' + PRODUCT_AND_AFFILIATE_KB
       }
     ];
 
-    const DEFAULT_TASKS = [];
-
     // =========================================================================
-    // 3. STATE & STORAGE MANAGEMENT
+    // 3. STATE MANAGEMENT & CLOUD SYNC HOOKS
     // =========================================================================
+    const DEFAULT_STORAGE_KEY = 'elleio_v50_coworkers';
     let coworkers = [];
     let chatHistories = {};
     let jarvisTasks = [];
     let selectedWorkerId = null;
-    let timeMode = 'auto';
     let selectedHireColor = '#EC4899';
-
-    const DEFAULT_STORAGE_KEY = 'elleio_v50_workers';
+    let timeMode = 'auto';
 
     function loadState() {
       try {
         const savedWorkers = localStorage.getItem(DEFAULT_STORAGE_KEY);
         const savedChats = localStorage.getItem('elleio_v50_chats');
         const savedTasks = localStorage.getItem('elleio_v50_tasks');
-        coworkers = savedWorkers ? JSON.parse(savedWorkers) : JSON.parse(JSON.stringify(DEFAULT_COWORKERS));
+
+        if (savedWorkers) {
+          const parsed = JSON.parse(savedWorkers);
+          coworkers = Array.isArray(parsed) && parsed.length > 0 ? parsed : JSON.parse(JSON.stringify(DEFAULT_COWORKERS));
+        } else {
+          coworkers = JSON.parse(JSON.stringify(DEFAULT_COWORKERS));
+        }
+
         chatHistories = savedChats ? JSON.parse(savedChats) : {};
         jarvisTasks = savedTasks ? JSON.parse(savedTasks) : [];
       } catch (e) {
@@ -989,7 +1012,7 @@
         chatHistories = {};
         jarvisTasks = [];
       }
-      updateHudBadges();
+      refreshHUDStats();
     }
 
     function saveState() {
@@ -998,7 +1021,7 @@
         localStorage.setItem('elleio_v50_chats', JSON.stringify(chatHistories));
         localStorage.setItem('elleio_v50_tasks', JSON.stringify(jarvisTasks));
       } catch (e) {}
-      updateHudBadges();
+      refreshHUDStats();
       if (window._fbEngine && typeof window._fbEngine.pushCloudState === 'function') {
         window._fbEngine.pushCloudState();
       }
@@ -1011,11 +1034,9 @@
     window.applyCloudSnapshot = function (remoteWorkers, remoteChats, remoteTasks) {
       if (Array.isArray(remoteWorkers) && remoteWorkers.length > 0) {
         coworkers = remoteWorkers;
-        if (typeof scene !== 'undefined' && scene) {
-          coworkers.forEach(cw => {
-            if (!workerMeshes[cw.id]) createWorker3DMesh(cw);
-          });
-        }
+        coworkers.forEach(cw => {
+          if (typeof createWorker3DMesh === 'function') createWorker3DMesh(cw);
+        });
       }
       if (remoteChats && typeof remoteChats === 'object') {
         chatHistories = remoteChats;
@@ -1028,60 +1049,79 @@
         localStorage.setItem('elleio_v50_chats', JSON.stringify(chatHistories));
         localStorage.setItem('elleio_v50_tasks', JSON.stringify(jarvisTasks));
       } catch (e) {}
-      updateHudBadges();
+      refreshHUDStats();
       if (selectedWorkerId) {
-        renderChatMessages('keep');
+        renderChatMessages('none');
         renderWorkerTasks();
       }
     };
 
-    function updateHudBadges() {
+    function refreshHUDStats() {
       const workingCount = coworkers.filter(c => c.status === 'working').length;
       const chillCount = coworkers.length - workingCount;
-      document.getElementById('team-status-summary').textContent = `${workingCount} Working • ${chillCount} Lepak`;
+      const summaryEl = document.getElementById('team-status-summary');
+      if (summaryEl) summaryEl.textContent = `${workingCount} Working • ${chillCount} Lepak`;
 
-      const doneTasks = jarvisTasks.filter(t => t.status === 'done');
-      const runningTasks = jarvisTasks.filter(t => t.status === 'working');
-      document.getElementById('board-count-badge').textContent = `${jarvisTasks.length} Tasks`;
+      const boardBadge = document.getElementById('board-count-badge');
+      if (boardBadge) boardBadge.textContent = `${jarvisTasks.length} Tasks`;
+
+      const activeJobs = jarvisTasks.filter(t => t.status === 'working').length;
+      const doneJobs = jarvisTasks.filter(t => t.status === 'done').length;
 
       const inboxBadge = document.getElementById('inbox-badge');
-      if (doneTasks.length > 0) {
-        inboxBadge.textContent = doneTasks.length;
-        inboxBadge.classList.remove('hidden');
-      } else {
-        inboxBadge.classList.add('hidden');
+      if (inboxBadge) {
+        if (doneJobs > 0) {
+          inboxBadge.textContent = doneJobs;
+          inboxBadge.classList.remove('hidden');
+        } else {
+          inboxBadge.classList.add('hidden');
+        }
       }
 
       const jarvisText = document.getElementById('jarvis-status-text');
-      if (runningTasks.length > 0) {
-        jarvisText.textContent = `Jarvis Tengah Buat ${runningTasks.length} Kerja...`;
-      } else if (doneTasks.length > 0) {
-        jarvisText.textContent = `Jarvis Sedia (${doneTasks.length} Laporan)`;
-      } else {
-        jarvisText.textContent = `Jarvis Standby`;
+      if (jarvisText) {
+        if (activeJobs > 0) jarvisText.textContent = `Jarvis Tengah Buat ${activeJobs} Kerja...`;
+        else if (doneJobs > 0) jarvisText.textContent = `Jarvis Sedia (${doneJobs} Laporan)`;
+        else jarvisText.textContent = 'Jarvis Standby';
       }
-      renderRosterBar();
-    }
 
-    function renderRosterBar() {
-      const bar = document.getElementById('roster-bar');
-      if (!bar) return;
-      bar.innerHTML = coworkers.map(cw => {
-        const dotColor = cw.status === 'working' ? 'bg-emerald-400' : 'bg-amber-400';
-        return `
-          <button onclick="focusAndOpenWorker('${cw.id}')" class="shrink-0 bg-white hover:bg-amber-100 border-[2.5px] border-slate-950 shadow-[0_3px_0_#0F172A] rounded-full px-2.5 py-1 flex items-center gap-1.5 transition active:translate-y-0.5">
-            <span class="w-4 h-4 inline-flex items-center justify-center">${getIcon(cw.icon)}</span>
-            <span class="font-game font-bold text-slate-950 text-xs">${cw.shortName}</span>
-            <span class="w-2.5 h-2.5 rounded-full ${dotColor} border border-slate-950"></span>
-          </button>
-        `;
-      }).join('');
+      const rosterBar = document.getElementById('roster-bar');
+      if (rosterBar) {
+        rosterBar.innerHTML = coworkers.map(cw => {
+          const isWorking = cw.status === 'working';
+          return `
+            <button onclick="focusAndOpenWorker('${cw.id}')" class="shrink-0 bg-white hover:bg-amber-100 border-[2.5px] border-slate-950 shadow-[0_3px_0_#0F172A] rounded-full px-2.5 py-1 flex items-center gap-1.5 transition">
+              <span class="w-4 h-4 inline-flex items-center justify-center">${getIcon(cw.icon)}</span>
+              <span class="font-game font-bold text-xs text-slate-950">${cw.shortName}</span>
+              <span class="w-2.5 h-2.5 rounded-full border border-slate-950 ${isWorking ? 'bg-emerald-400' : 'bg-rose-400'}"></span>
+            </button>
+          `;
+        }).join('');
+      }
     }
 
     // =========================================================================
+    // 4. GEMINI AI ENGINE (MULTI-TURN MEMORY + CUSTOM MODEL & API KEY)
+    // =========================================================================
+    function getActiveModelId() {
+      let saved = localStorage.getItem('elleio_gemini_model') || 'gemini-3-flash-preview';
+      if (!saved || saved.includes('HTMLSelectElement') || saved.startsWith('[')) {
+        saved = 'gemini-3-flash-preview';
+        localStorage.setItem('elleio_gemini_model', saved);
+      }
+      if (saved === '__custom__') {
+        const customId = (localStorage.getItem('elleio_gemini_custom_id') || '').trim();
+        return customId || 'gemini-3-flash-preview';
+      }
+      return saved;
+    }
+
     async function callGeminiAI(systemPrompt, userPrompt, jsonSchema = null, historyArray = null) {
       const userCustomKey = localStorage.getItem('elleio_gemini_key') || '';
       const apiKey = userCustomKey.trim();
+      if (!apiKey) {
+        return `Alamak u, Gemini API Key masih kosong! Klik ikon Gear atas kanan, masukkan API Key u & tekan Simpan Tetapan dulu okay.`;
+      }
       const modelId = getActiveModelId();
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${apiKey}`;
 
@@ -1115,7 +1155,8 @@
         payload.generationConfig.responseSchema = jsonSchema;
       }
 
-      const delays = [1000, 2000, 4000, 8000];
+      const delays = [800, 1800];
+      let lastErrorMsg = '';
       for (let attempt = 0; attempt <= delays.length; attempt++) {
         try {
           const response = await fetch(apiUrl, {
@@ -1123,14 +1164,18 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const result = await response.json();
+          if (!response.ok) {
+            lastErrorMsg = result?.error?.message || `HTTP ${response.status}`;
+            throw new Error(lastErrorMsg);
+          }
           const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (!text) throw new Error('Empty response');
           return text;
         } catch (err) {
+          lastErrorMsg = err.message || lastErrorMsg;
           if (attempt === delays.length) {
-            return `Alamak u, sambungan enjin (${modelId}) tengah sangkut sikit! Kalau u buka app ni kat GitHub Pages atau luar Gemini, pastikan u dah masukkan Gemini API Key percuma kat ikon Gear atas kanan tu okay.`;
+            return `Alamak u, enjin (${modelId}) bagi ralat: ${lastErrorMsg}. Cuba tukar model lain kat ikon Gear (contoh: Gemini 2.5 Flash) atau semak API Key u okay!`;
           }
           await new Promise(res => setTimeout(res, delays[attempt]));
         }
