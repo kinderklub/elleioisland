@@ -1078,7 +1078,11 @@
     // 4. GEMINI API ENGINE (WITH EXPONENTIAL BACKOFF & MODEL SELECTOR)
     // =========================================================================
     function getActiveModelId() {
-      const savedModel = localStorage.getItem('elleio_gemini_model') || 'gemini-3-flash-preview';
+      let savedModel = localStorage.getItem('elleio_gemini_model') || 'gemini-3-flash-preview';
+      if (savedModel.includes('HTMLSelectElement') || savedModel.startsWith('[')) {
+        savedModel = 'gemini-3-flash-preview';
+        localStorage.setItem('elleio_gemini_model', savedModel);
+      }
       if (savedModel === '__custom__') {
         return (localStorage.getItem('elleio_gemini_custom_id') || 'gemini-3-flash-preview').trim();
       }
@@ -1693,7 +1697,10 @@
     function openSettingsModal() {
       document.getElementById('custom-api-key-input').value = localStorage.getItem('elleio_gemini_key') || '';
       document.getElementById('custom-firebase-config-input').value = localStorage.getItem('elleio_firebase_config') || '';
-      const savedModel = localStorage.getItem('elleio_gemini_model') || 'gemini-3-flash-preview';
+      let savedModel = localStorage.getItem('elleio_gemini_model') || 'gemini-3-flash-preview';
+      if (savedModel.includes('HTMLSelectElement') || savedModel.startsWith('[')) {
+        savedModel = 'gemini-3-flash-preview';
+      }
       const selectEl = document.getElementById('custom-model-select');
       const customInput = document.getElementById('custom-model-id-input');
       selectEl.value = savedModel;
@@ -1715,7 +1722,7 @@
     function saveCustomApiKey() {
       const val = document.getElementById('custom-api-key-input').value.trim();
       const fbCfg = document.getElementById('custom-firebase-config-input').value.trim();
-      const modelSel = document.getElementById('custom-model-select');
+      const modelSel = document.getElementById('custom-model-select').value;
       const customModelId = document.getElementById('custom-model-id-input').value.trim();
       localStorage.setItem('elleio_gemini_key', val);
       localStorage.setItem('elleio_firebase_config', fbCfg);
